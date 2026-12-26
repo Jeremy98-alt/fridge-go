@@ -14,7 +14,8 @@ export function loadItems() {
 
 /** Return the saved products with this barcode, the first to expire at the top. */
 export function findItems(barcode) {
-  return loadItems().filter((item) => isSameBarcode(item.barcode, barcode));
+  // Products added by hand may have no barcode.
+  return loadItems().filter((item) => item.barcode && isSameBarcode(item.barcode, barcode));
 }
 
 /** The same code can have leading zeros or not: 12 digits as UPC-A, 13 as EAN-13. */
