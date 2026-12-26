@@ -14,9 +14,12 @@ export function loadItems() {
 
 /** Return the saved products with this barcode, the first to expire at the top. */
 export function findItems(barcode) {
-  // The same code can have leading zeros or not: 12 digits as UPC-A, 13 as EAN-13.
-  const fullCode = barcode.padStart(14, "0");
-  return loadItems().filter((item) => item.barcode.padStart(14, "0") === fullCode);
+  return loadItems().filter((item) => isSameBarcode(item.barcode, barcode));
+}
+
+/** The same code can have leading zeros or not: 12 digits as UPC-A, 13 as EAN-13. */
+export function isSameBarcode(a, b) {
+  return a.padStart(14, "0") === b.padStart(14, "0");
 }
 
 /** Save a product with its expiry date (YYYY-MM-DD). Throws if the browser cannot save. */
@@ -55,7 +58,7 @@ export function removeCorrection(barcode) {
 }
 
 /** Read saved data, or null if there is none or it is damaged. */
-function read(key) {
+export function read(key) {
   try {
     return JSON.parse(localStorage.getItem(key));
   } catch {
