@@ -7,6 +7,7 @@
 :root {
   --yellow: #ffc91f;
   --pale: #fff3c4;
+  --ice: #cfeaf7;
   --red: #d3243b;
   --dark: #10303a;
   --white: #ffffff;
@@ -86,12 +87,14 @@ video { width: 100%; height: 100%; object-fit: cover; display: block; }
 #shortcuts { display: flex; gap: 8px; margin-top: 10px; }
 #shortcuts button { flex: 1; min-height: 44px; padding: 0 4px; border-width: 3px; border-radius: 14px; font-size: 16px; }
 
+#fridge { background: var(--ice); }
 #items { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 #items li {
   display: flex;
   gap: 12px;
   align-items: center;
   padding: 10px 12px;
+  background: var(--white);
   border: 3px solid var(--dark);
   border-radius: 14px;
 }
