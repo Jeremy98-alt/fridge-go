@@ -141,6 +141,7 @@
         <h2 id="fridge-title">In your fridge</h2>
         <p id="fridge-empty">It is empty! Scan a product, and you will see here what expires first.</p>
         <ul id="items" class="items"></ul>
+        <a id="cook" class="button-link" href="#recipes" hidden>What can I cook?</a>
         <p id="fridge-note" class="small">Saved only in this browser, on this device.</p>
       </section>
       <template id="item-template">
@@ -228,6 +229,30 @@
       </li>
     </template>
 
+    <section id="recipes-screen" class="screen" aria-labelledby="recipes-title" hidden>
+      <div class="card">
+        <h2 id="recipes-title">Recipes</h2>
+        <p id="recipes-empty">Nothing to cook with! Add a product that has not expired, then come back.</p>
+        <div id="recipes-search">
+          <a id="search-recipes" class="button-link" target="_blank" rel="noopener noreferrer">Search recipes</a>
+          <p id="recipe-query" class="small" aria-live="polite"></p>
+          <p id="recipe-help">Choose what to use, up to 4 products:</p>
+          <ul id="recipe-items" class="items"></ul>
+        </div>
+      </div>
+    </section>
+    <template id="recipe-template">
+      <li>
+        <label>
+          <input type="checkbox">
+          <span>
+            <span class="item-name"></span>
+            <span class="item-expiry"></span>
+          </span>
+        </label>
+      </li>
+    </template>
+
     <footer>Product data: <a href="https://world.openfoodfacts.org">Open Food Facts</a>, ODbL license</footer>
   </main>
   <div id="toast" role="status">
@@ -238,6 +263,7 @@
   </div>
   <nav aria-label="Screens">
     <a href="#fridge">Fridge</a>
+    <a href="#recipes">Recipes</a>
     <a href="#history">History</a>
   </nav>
   <script src="/static/vendor/zxing-reader.js"></script>
