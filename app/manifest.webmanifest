@@ -1,0 +1,14 @@
+{
+  "name": "Fridge Go",
+  "short_name": "Fridge Go",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffc91f",
+  "theme_color": "#ffc91f",
+  "icons": [
+    { "src": "/static/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/static/img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
