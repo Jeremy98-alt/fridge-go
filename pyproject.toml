@@ -1,6 +1,6 @@
 [project]
 name = "fridge-go"
-version = "0.2.0"
+version = "9.9.9"
 description = "Know what is in your fridge before it expires."
 readme = "README.md"
 requires-python = ">=3.12"
