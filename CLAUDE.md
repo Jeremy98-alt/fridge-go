@@ -29,6 +29,7 @@ When a change alters what a folder does, update its file in `docs/`.
 
 - App text, code and documentation are in English. Product names are in Italian when available.
 - Branches for features are named `feat/<task-name>`, for example `feat/barcode-scanning`.
+- Every pull request follows `.github/pull_request_template.md`, with all its sections: Problem, Intent, How I proved it, Tests, Eventual Notes. `gh pr create --body` skips the template, so fill it in by hand. Only claim what was actually run.
 - Tests never use the network: mock Open Food Facts.
 - Open Food Facts data is untrusted. Clean it in `src/openfoodfacts.py`, and show it with `textContent`, never `innerHTML`.
 
