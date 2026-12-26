@@ -44,7 +44,7 @@
             <input id="expiry" type="date" max="9999-12-31" required>
             <button class="secondary" type="submit">Add</button>
           </div>
-          <div id="shortcuts" role="group" aria-label="Days from today">
+          <div class="shortcuts" role="group" aria-label="Days from today">
             <button class="secondary" type="button" data-days="3">+3 days</button>
             <button class="secondary" type="button" data-days="5">+5 days</button>
             <button class="secondary" type="button" data-days="10">+10 days</button>
@@ -54,9 +54,10 @@
 
       <form id="manual" class="card">
         <label for="barcode-input">Or type the barcode</label>
-        <div class="row">
-          <input id="barcode-input" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Usually 13 digits">
-          <button class="secondary" type="submit">Search</button>
+        <input id="barcode-input" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Usually 13 digits">
+        <div class="manual-buttons">
+          <button id="add-by-hand" class="secondary small-button" type="button">Add without a barcode</button>
+          <button class="primary-small small-button" type="submit">Search</button>
         </div>
       </form>
 
@@ -102,14 +103,22 @@
 
       <dialog id="editor" class="card" aria-labelledby="editor-title">
         <form id="edit" class="dialog-content">
-          <h2 id="editor-title">Edit the product</h2>
-          <label>Name <input id="edit-name" maxlength="100" autocomplete="off"></label>
-          <label>Brand <input id="edit-brand" maxlength="100" autocomplete="off"></label>
-          <label>Quantity <input id="edit-quantity" maxlength="50" autocomplete="off"></label>
-          <label id="edit-expiry-label">Expiry date <input id="edit-expiry" type="date" max="9999-12-31" required></label>
-          <p class="small">Changes stay in this browser, also for the next time you scan this product.</p>
+          <h2 id="editor-title"></h2>
+          <p id="edit-notice"></p>
+          <label>Name <input id="edit-name" maxlength="100" pattern=".*\S.*" title="Write a name" autocomplete="off"></label>
+          <label>Brand <input id="edit-brand" placeholder="Optional" maxlength="100" autocomplete="off"></label>
+          <label>Quantity <input id="edit-quantity" placeholder="Optional" maxlength="50" autocomplete="off"></label>
+          <div id="edit-expiry-group">
+            <label>Expiry date <input id="edit-expiry" type="date" max="9999-12-31" required></label>
+            <div class="shortcuts" role="group" aria-label="Days from today">
+              <button class="secondary" type="button" data-days="3">+3 days</button>
+              <button class="secondary" type="button" data-days="5">+5 days</button>
+              <button class="secondary" type="button" data-days="10">+10 days</button>
+            </div>
+          </div>
+          <p id="edit-note" class="small">Saved in this browser, also for the next time you scan this product.</p>
           <p id="edit-error" role="alert"></p>
-          <button class="primary-small" type="submit">Save</button>
+          <button id="edit-save" class="primary-small" type="submit"></button>
           <button id="edit-reset" class="secondary" type="button">Reset to the original data</button>
           <button id="edit-cancel" class="secondary" type="button">Cancel</button>
         </form>
