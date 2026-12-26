@@ -12,6 +12,7 @@ Know what is in your fridge before it expires. Scan your food, add the expiry da
 
 - Reads a barcode with the camera, or lets you type it.
 - Shows the product, with data from Open Food Facts. If something is wrong, you can correct it, and the app remembers it.
+- Lets you add food without a barcode, or that Open Food Facts does not know.
 - Saves it with its expiry date: pick a day, or press +3, +5 or +10 days.
 - Lists your food with the first to expire at the top: red if expired, yellow if 5 days or less are left.
 - Keeps a history of the last 100 barcodes, to add a product again without scanning it.
@@ -98,7 +99,6 @@ The app, code and documentation are in English. Product names are shown in Itali
 
 - The food list and the history live in one browser on one device. Clearing the browser data deletes them. Safari on iPhone may also delete them after about a week without opening the site: adding the app to the home screen avoids this.
 - There are no alerts: open the app to see what is about to expire.
-- Only products found on Open Food Facts can be added.
 - Open Food Facts allows 15 product lookups per minute per IP address. The deployed app makes them from the server, so all users share that limit.
 - Product data is written by volunteers: it can be missing or wrong. Corrections made in the app stay in your browser: they are not sent to Open Food Facts.
 
