@@ -1,10 +1,21 @@
-// What happens on the page. It does four things:
+// What happens on the page. It does five things:
 //   1. turns the camera on and looks for a barcode in each frame;
 //   2. asks our Python back end for the product (/api/products/...);
 //   3. shows the result on the page;
-//   4. adds the product to the food list, which fridge.js saves in the browser.
+//   4. adds the product to the food list, which fridge.js saves in the browser;
+//   5. lets the user correct a product, on screen or in the list.
 
-import { addItem, dateInDays, describeExpiry, loadItems, removeItem } from "./fridge.js";
+import {
+  addItem,
+  dateInDays,
+  describeExpiry,
+  findCorrection,
+  loadItems,
+  removeCorrection,
+  removeItem,
+  saveCorrection,
+  updateItem,
+} from "./fridge.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -23,7 +34,9 @@ const FRAME_DELAY_MS = 120; // time between one read and the next
 let cameraStream = null; // the running video stream, or null
 let scanId = 0; // changes on every open or close: stops older scans
 let searchId = 0; // changes on every search: drops answers that arrive late
-let shownProduct = null; // the product on screen, ready to be added to the list
+let foundProduct = null; // the product as Open Food Facts describes it
+let shownProduct = null; // the same with the user's corrections, ready to be added to the list
+let editedItem = null; // the list item open in the editor, or null for the product on screen
 
 function showMessage(text) {
   $("message").textContent = text;
@@ -124,8 +137,16 @@ async function searchProduct(barcode) {
 
 function showProduct(product) {
   showMessage("");
-  shownProduct = product;
+  foundProduct = product;
   $("add").reset();
+  showCorrectedProduct();
+  $("product").hidden = false;
+  $("name").focus();
+}
+
+function showCorrectedProduct() {
+  const product = { ...foundProduct, ...findCorrection(foundProduct.barcode) };
+  shownProduct = product;
   // Always textContent, never innerHTML: these texts are written by strangers.
   $("name").textContent = product.name ?? "Unnamed product";
   $("details").textContent = [product.brand, product.quantity].filter(Boolean).join(", ");
@@ -133,8 +154,6 @@ function showProduct(product) {
   $("photo").hidden = !product.image_url;
   if (product.image_url) $("photo").src = product.image_url;
   else $("photo").removeAttribute("src");
-  $("product").hidden = false;
-  $("name").focus();
 }
 
 // ---------- 4. Food list ----------
@@ -155,9 +174,12 @@ function createRow(item) {
     .filter(Boolean)
     .join(", ");
   row.querySelector(".item-expiry").textContent = `${text} (${formatDate(item.expiry)})`;
-  const button = row.querySelector("button");
-  button.setAttribute("aria-label", `Remove ${name}`);
-  button.addEventListener("click", () => {
+  const editButton = row.querySelector(".edit");
+  editButton.setAttribute("aria-label", `Edit ${name}`);
+  editButton.addEventListener("click", () => openEditor(item));
+  const removeButton = row.querySelector(".remove");
+  removeButton.setAttribute("aria-label", `Remove ${name}`);
+  removeButton.addEventListener("click", () => {
     removeItem(item.id);
     showItems();
     showMessage(`${name} removed.`);
@@ -197,6 +219,52 @@ function addShownProduct(event) {
   showMessage(`${shownProduct.name ?? "Product"} added to your fridge.`);
 }
 
+// ---------- 5. Corrections ----------
+
+/** Open the editor for an item of the list or, without one, for the product on screen. */
+function openEditor(item = null) {
+  editedItem = item;
+  const product = item ?? shownProduct;
+  $("edit-name").value = product.name ?? "";
+  $("edit-brand").value = product.brand ?? "";
+  $("edit-quantity").value = product.quantity ?? "";
+  // The product on screen has its own date field.
+  $("edit-expiry-label").hidden = !item;
+  $("edit-expiry").disabled = !item;
+  $("edit-expiry").value = item?.expiry ?? "";
+  $("edit-reset").hidden = Boolean(item) || !findCorrection(product.barcode);
+  $("edit-error").textContent = "";
+  $("editor").showModal();
+}
+
+function saveEdit(event) {
+  event.preventDefault();
+  const product = editedItem ?? shownProduct;
+  const correction = {
+    name: $("edit-name").value.trim() || null,
+    brand: $("edit-brand").value.trim() || null,
+    quantity: $("edit-quantity").value.trim() || null,
+  };
+  // Changing only the date is not a correction to remember.
+  const isCorrected = Object.keys(correction).some((key) => correction[key] !== (product[key] ?? null));
+  applyEdit(() => {
+    if (editedItem) updateItem(editedItem.id, { ...correction, expiry: $("edit-expiry").value });
+    if (isCorrected) saveCorrection(product.barcode, correction);
+  });
+}
+
+function applyEdit(change) {
+  try {
+    change();
+  } catch {
+    $("edit-error").textContent = "This browser cannot save the changes.";
+    return;
+  }
+  $("editor").close();
+  showItems();
+  if (!$("product").hidden) showCorrectedProduct();
+}
+
 // ---------- Controls ----------
 
 $("scan").addEventListener("click", openCamera);
@@ -212,6 +280,12 @@ $("manual").addEventListener("submit", (event) => {
   else showMessage("Type the barcode first.");
 });
 $("close-product").addEventListener("click", closeProduct);
+$("edit-product").addEventListener("click", () => openEditor());
+$("edit").addEventListener("submit", saveEdit);
+$("edit-cancel").addEventListener("click", () => $("editor").close());
+$("edit-reset").addEventListener("click", () => {
+  applyEdit(() => removeCorrection(shownProduct.barcode));
+});
 $("add").addEventListener("submit", addShownProduct);
 // The shortcuts only fill in the date: the user can still change it before adding.
 $("shortcuts").addEventListener("click", (event) => {
