@@ -3,7 +3,7 @@
 //   2. asks our Python back end for the product (/api/products/...);
 //   3. shows the result on the page;
 //   4. adds the product to the food list, which fridge.js saves in the browser;
-//   5. lets the user correct a product, on screen or in the list;
+//   5. lets the user correct a product, or add one by hand;
 //   6. moves between the fridge and the history, which history.js saves in the browser.
 
 import {
@@ -39,7 +39,7 @@ let scanId = 0; // changes on every open or close: stops older scans
 let searchId = 0; // changes on every search: drops answers that arrive late
 let foundProduct = null; // the product as Open Food Facts describes it
 let shownProduct = null; // the same with the user's corrections, ready to be added to the list
-let editedItem = null; // the list item open in the editor, or null for the product on screen
+let editor = null; // what the editor is open on: { mode: "screen" | "item" | "new", product }
 
 function showMessage(text) {
   $("message").textContent = text;
@@ -142,7 +142,7 @@ function createDuplicateRow(item) {
   button.addEventListener("click", () => {
     $("duplicates").close();
     $("barcode-input").value = "";
-    openEditor(item);
+    openEditor("item", item);
   });
   return row;
 }
@@ -156,18 +156,34 @@ async function searchProduct(barcode) {
     const data = await response.json();
     if (response.ok) addToHistory(barcode, { result: "found", name: data.name });
     else if (response.status === 404) addToHistory(barcode, { result: "missing" });
-    else if (response.status !== 400) addToHistory(barcode); // 400: the barcode is wrong
+    else if (response.status !== 400) addToHistory(barcode);
     if (currentSearch !== searchId) return;
     if (response.ok) {
       showProduct(data);
     } else {
       showMessage(`${data.detail} (barcode ${barcode})`);
+      if (response.status !== 400) offerToAdd(barcode, data.detail); // 400: the barcode is wrong
     }
   } catch {
-    if (currentSearch === searchId) {
-      showMessage("Cannot connect. Check your connection and try again.");
-    }
+    if (currentSearch !== searchId) return;
+    const problem = "Cannot connect. Check your connection and try again.";
+    showMessage(problem);
+    offerToAdd(barcode, problem);
   }
+}
+
+/** The search gave no product: use what the user wrote last time, or let them write it now. */
+function offerToAdd(barcode, problem) {
+  const product = { barcode, name: null, brand: null, quantity: null, image_url: null };
+  if (findCorrection(barcode)) {
+    showProduct(product);
+    return;
+  }
+  // Do not interrupt the user if they are doing something else by now.
+  if ($("fridge-screen").hidden || document.querySelector("dialog[open]")) return;
+  $("barcode-input").value = barcode; // still there if they cancel
+  const notice = `${problem} You can also add the product yourself (barcode ${barcode}).`;
+  openEditor("new", product, notice);
 }
 
 // ---------- 3. Result ----------
@@ -219,7 +235,7 @@ function createRow(item) {
   const { row, name } = fillRow("item-template", item);
   const editButton = row.querySelector(".edit");
   editButton.setAttribute("aria-label", `Edit ${name}`);
-  editButton.addEventListener("click", () => openEditor(item));
+  editButton.addEventListener("click", () => openEditor("item", item));
   const removeButton = row.querySelector(".remove");
   removeButton.setAttribute("aria-label", `Remove ${name}`);
   removeButton.addEventListener("click", () => {
@@ -254,58 +270,87 @@ function addShownProduct(event) {
     showMessage("This browser cannot save the product. Check that private browsing is off.");
     return;
   }
-  // Ask the browser not to clear the list when it runs out of space.
-  navigator.storage?.persist?.().catch(() => {});
   $("product").hidden = true;
-  $("barcode-input").value = "";
-  showItems();
-  showMessage(`${shownProduct.name ?? "Product"} added to your fridge.`);
+  showAdded(shownProduct.name);
 }
 
-// ---------- 5. Corrections ----------
+/** The product is in the list: show it, and get ready for the next one. */
+function showAdded(name) {
+  // Ask the browser not to clear the list when it runs out of space.
+  navigator.storage?.persist?.().catch(() => {});
+  $("barcode-input").value = "";
+  showItems();
+  showMessage(`${name ?? "Product"} added to your fridge.`);
+}
 
-/** Open the editor for an item of the list or, without one, for the product on screen. */
-function openEditor(item = null) {
-  editedItem = item;
-  const product = item ?? shownProduct;
+// ---------- 5. Corrections and products added by hand ----------
+
+/**
+ * Open the editor on a product. The mode says where the product is: "screen" (just found),
+ * "item" (in the list) or "new" (written by the user, with or without a barcode).
+ */
+function openEditor(mode, product, notice = "") {
+  editor = { mode, product };
+  const isNew = mode === "new";
+  $("editor-title").textContent = isNew ? "Add a product" : "Edit the product";
+  $("edit-save").textContent = isNew ? "Add" : "Save";
+  $("edit-notice").textContent = notice;
   $("edit-name").value = product.name ?? "";
+  $("edit-name").required = isNew;
   $("edit-brand").value = product.brand ?? "";
   $("edit-quantity").value = product.quantity ?? "";
   // The product on screen has its own date field.
-  $("edit-expiry-label").hidden = !item;
-  $("edit-expiry").disabled = !item;
-  $("edit-expiry").value = item?.expiry ?? "";
-  $("edit-reset").hidden = Boolean(item) || !findCorrection(product.barcode);
+  $("edit-expiry-group").hidden = mode === "screen";
+  $("edit-expiry").disabled = mode === "screen";
+  $("edit-expiry").value = product.expiry ?? "";
+  $("edit-note").hidden = !product.barcode;
+  $("edit-reset").hidden = mode !== "screen" || !canReset();
   $("edit-error").textContent = "";
   $("editor").showModal();
 }
 
+/** There is a correction, and Open Food Facts has something to go back to. */
+function canReset() {
+  const { barcode, name, brand, quantity } = foundProduct;
+  return Boolean(findCorrection(barcode) && (name || brand || quantity));
+}
+
 function saveEdit(event) {
   event.preventDefault();
-  const product = editedItem ?? shownProduct;
+  const { mode, product } = editor;
   const correction = {
     name: $("edit-name").value.trim() || null,
     brand: $("edit-brand").value.trim() || null,
     quantity: $("edit-quantity").value.trim() || null,
   };
+  const expiry = $("edit-expiry").value;
   // Changing only the date is not a correction to remember.
-  const isCorrected = Object.keys(correction).some((key) => correction[key] !== (product[key] ?? null));
-  applyEdit(() => {
-    if (editedItem) updateItem(editedItem.id, { ...correction, expiry: $("edit-expiry").value });
-    if (isCorrected) saveCorrection(product.barcode, correction);
+  const isCorrected = Object.keys(correction).some(
+    (key) => correction[key] !== (product[key] ?? null)
+  );
+  const isSaved = applyEdit(() => {
+    if (product.barcode && isCorrected) saveCorrection(product.barcode, correction);
+    if (mode === "item") updateItem(product.id, { ...correction, expiry });
+    if (mode === "new") addItem({ ...product, ...correction }, expiry);
   });
+  if (isSaved && mode === "new") {
+    if (product.barcode) addToHistory(product.barcode);
+    showAdded(correction.name);
+  }
 }
 
+/** Save a change and close the editor. Return false, and say so, if the browser cannot save. */
 function applyEdit(change) {
   try {
     change();
   } catch {
     $("edit-error").textContent = "This browser cannot save the changes.";
-    return;
+    return false;
   }
   $("editor").close();
   showItems();
   if (!$("product").hidden) showCorrectedProduct();
+  return true;
 }
 
 // ---------- 6. Screens and history ----------
@@ -335,10 +380,11 @@ function showHistory() {
 
 function createHistoryRow({ barcode, date, result, name }) {
   const row = $("history-template").content.firstElementChild.cloneNode(true);
-  const isFound = result === "found";
-  const correctedName = findCorrection(barcode)?.name ?? name ?? "Unnamed product";
+  const ownName = findCorrection(barcode)?.name;
+  const isFound = result === "found" || Boolean(ownName);
+  const shownName = ownName ?? name ?? "Unnamed product";
   row.querySelector(".item-name").textContent = isFound
-    ? correctedName
+    ? shownName
     : result === "missing" ? "Not found" : "Search failed";
   row.querySelector(".item-details").textContent = barcode;
   row.querySelector(".item-date").textContent = new Date(date).toLocaleString("en-GB", {
@@ -347,7 +393,7 @@ function createHistoryRow({ barcode, date, result, name }) {
   });
   const button = row.querySelector(".again");
   button.textContent = isFound ? "Add again" : "Search again";
-  button.setAttribute("aria-label", `${button.textContent}: ${isFound ? correctedName : barcode}`);
+  button.setAttribute("aria-label", `${button.textContent}: ${isFound ? shownName : barcode}`);
   button.addEventListener("click", () => {
     location.hash = "#fridge";
     showScreen();
@@ -372,7 +418,7 @@ $("manual").addEventListener("submit", (event) => {
 });
 $("close-duplicates").addEventListener("click", () => $("duplicates").close());
 $("close-product").addEventListener("click", closeProduct);
-$("edit-product").addEventListener("click", () => openEditor());
+$("edit-product").addEventListener("click", () => openEditor("screen", shownProduct));
 $("edit").addEventListener("submit", saveEdit);
 $("edit-cancel").addEventListener("click", () => $("editor").close());
 $("edit-reset").addEventListener("click", () => {
@@ -386,9 +432,15 @@ $("clear-history").addEventListener("click", () => {
 });
 window.addEventListener("hashchange", showScreen);
 // The shortcuts only fill in the date: the user can still change it before adding.
-$("shortcuts").addEventListener("click", (event) => {
-  const { days } = event.target.dataset;
-  if (days) $("expiry").value = dateInDays(Number(days));
+for (const shortcuts of document.querySelectorAll(".shortcuts")) {
+  shortcuts.addEventListener("click", (event) => {
+    const { days } = event.target.dataset;
+    const dateField = shortcuts.closest("form").querySelector("input[type=date]");
+    if (days) dateField.value = dateInDays(Number(days));
+  });
+}
+$("add-by-hand").addEventListener("click", () => {
+  openEditor("new", { barcode: null, name: null, brand: null, quantity: null, image_url: null });
 });
 document.addEventListener("visibilitychange", () => {
   // Turn the camera off when the user switches to another app.
