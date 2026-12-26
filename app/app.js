@@ -1,10 +1,11 @@
-// What happens on the page. It does six things:
+// What happens on the page. It does seven things:
 //   1. turns the camera on and looks for a barcode in each frame;
 //   2. asks our Python back end for the product (/api/products/...);
 //   3. shows the result on the page;
 //   4. adds the product to the food list, which fridge.js saves in the browser;
 //   5. lets the user correct a product, or add one by hand;
-//   6. moves between the fridge and the history, which history.js saves in the browser.
+//   6. moves between the screens, and shows the history, which history.js saves in the browser;
+//   7. searches the web for recipes with the products the user picks.
 
 import {
   addItem,
@@ -21,6 +22,7 @@ import {
   updateItem,
 } from "./fridge.js";
 import { addToHistory, clearHistory, loadHistory } from "./history.js";
+import { buildQuery, buildSearchUrl, findUsable, MAX_PRODUCTS, preselect } from "./recipes.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -35,6 +37,7 @@ const READER_OPTIONS = {
   maxNumberOfSymbols: 1,
 };
 const FRAME_DELAY_MS = 120; // time between one read and the next
+const SCREENS = ["fridge", "recipes", "history"]; // as in the address: #fridge, #recipes...
 const TOAST_MS = 6000; // how long the notice at the bottom, with Undo, stays
 
 let cameraStream = null; // the running video stream, or null
@@ -42,6 +45,7 @@ let scanId = 0; // changes on every open or close: stops older scans
 let searchId = 0; // changes on every search: drops answers that arrive late
 let foundProduct = null; // the product as Open Food Facts describes it
 let shownProduct = null; // the same with the user's corrections, ready to be added to the list
+let pickedIds = new Set(); // the products picked for the recipes
 let toastTimer = null; // closes the notice at the bottom
 let removedItems = []; // what Undo puts back: all the products removed while the notice is open
 let editor = null; // what the editor is open on: { mode: "screen" | "item" | "new", product }
@@ -263,6 +267,8 @@ function showItems(newId = null) {
   const items = loadItems();
   $("fridge-empty").hidden = items.length > 0;
   $("fridge-note").hidden = items.length === 0;
+  $("cook").hidden = findUsable(items).length === 0;
+  if (!$("recipes-screen").hidden) showRecipes();
   $("header").classList.toggle("compact", items.length > 0);
   const { mood, text } = describeFridge(items);
   $("mascot").dataset.mood = mood;
@@ -461,15 +467,17 @@ function applyEdit(change) {
 
 /** Show the screen named in the address, so that the back button works too. */
 function showScreen() {
-  const isHistory = location.hash === "#history";
-  if (isHistory) {
-    closeCamera();
-    showHistory();
+  const name = location.hash.slice(1);
+  const current = SCREENS.includes(name) ? name : "fridge";
+  if (current !== "fridge") closeCamera();
+  if (current === "history") showHistory();
+  if (current === "recipes") {
+    pickedIds = new Set(preselect(findUsable(loadItems())));
+    showRecipes();
   }
-  $("fridge-screen").hidden = isHistory;
-  $("history-screen").hidden = !isHistory;
+  for (const screen of SCREENS) $(`${screen}-screen`).hidden = screen !== current;
   for (const link of document.querySelectorAll("nav a")) {
-    if ((link.hash === "#history") === isHistory) link.setAttribute("aria-current", "page");
+    if (link.hash === `#${current}`) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   window.scrollTo(0, 0);
@@ -504,6 +512,52 @@ function createHistoryRow({ barcode, date, result, name }) {
     checkFridge(barcode);
   });
   return row;
+}
+
+// ---------- 7. Recipes ----------
+
+function showRecipes() {
+  const items = findUsable(loadItems());
+  $("recipes-empty").hidden = items.length > 0;
+  $("recipes-search").hidden = items.length === 0;
+  $("recipe-items").replaceChildren(...items.map(createRecipeRow));
+  updateRecipeSearch();
+}
+
+function createRecipeRow(item) {
+  const { status, text } = describeExpiry(item.expiry);
+  const row = $("recipe-template").content.firstElementChild.cloneNode(true);
+  row.classList.add(status);
+  row.querySelector(".item-name").textContent = item.name;
+  row.querySelector(".item-expiry").textContent = text;
+  const box = row.querySelector("input");
+  box.value = item.id;
+  box.checked = pickedIds.has(item.id);
+  box.addEventListener("change", () => {
+    if (box.checked) pickedIds.add(item.id);
+    else pickedIds.delete(item.id);
+    updateRecipeSearch();
+  });
+  return row;
+}
+
+/** Prepare the link for the products picked. Nothing is sent until the user opens it. */
+function updateRecipeSearch() {
+  const picked = findUsable(loadItems()).filter((item) => pickedIds.has(item.id));
+  for (const box of $("recipe-items").querySelectorAll("input")) {
+    box.disabled = !box.checked && picked.length >= MAX_PRODUCTS;
+  }
+  const link = $("search-recipes");
+  if (picked.length === 0) {
+    link.removeAttribute("href");
+    link.setAttribute("aria-disabled", "true");
+    $("recipe-query").textContent = "Pick at least one product.";
+    return;
+  }
+  const query = buildQuery(picked);
+  link.href = buildSearchUrl(query);
+  link.removeAttribute("aria-disabled");
+  $("recipe-query").textContent = `Opens Google and searches for “${query}”. Nothing is sent before you press.`;
 }
 
 // ---------- Controls ----------

@@ -88,7 +88,10 @@
     </header>
 
     <div id="fridge-screen" class="screen">
-      <button id="scan" class="primary" type="button">Scan a product</button>
+      <button id="scan" class="primary" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M8 8v8M12 8v8M16 8v8"/></svg>
+        Scan a product
+      </button>
 
       <section id="scanner" hidden aria-label="Camera">
         <div class="viewfinder">
@@ -141,6 +144,7 @@
         <h2 id="fridge-title">In your fridge</h2>
         <p id="fridge-empty">It is empty! Scan a product, and you will see here what expires first.</p>
         <ul id="items" class="items"></ul>
+        <a id="cook" class="button-link" href="#recipes" hidden>What can I cook?</a>
         <p id="fridge-note" class="small">Saved only in this browser, on this device.</p>
       </section>
       <template id="item-template">
@@ -228,6 +232,30 @@
       </li>
     </template>
 
+    <section id="recipes-screen" class="screen" aria-labelledby="recipes-title" hidden>
+      <div class="card">
+        <h2 id="recipes-title">Recipes</h2>
+        <p id="recipes-empty">Nothing to cook with! Add a product that has not expired, then come back.</p>
+        <div id="recipes-search">
+          <a id="search-recipes" class="button-link" target="_blank" rel="noopener noreferrer">Search recipes</a>
+          <p id="recipe-query" class="small" aria-live="polite"></p>
+          <p id="recipe-help">Choose what to use, up to 4 products:</p>
+          <ul id="recipe-items" class="items"></ul>
+        </div>
+      </div>
+    </section>
+    <template id="recipe-template">
+      <li>
+        <label>
+          <input type="checkbox">
+          <span>
+            <span class="item-name"></span>
+            <span class="item-expiry"></span>
+          </span>
+        </label>
+      </li>
+    </template>
+
     <footer>Product data: <a href="https://world.openfoodfacts.org">Open Food Facts</a>, ODbL license</footer>
   </main>
   <div id="toast" role="status">
@@ -237,8 +265,9 @@
     </div>
   </div>
   <nav aria-label="Screens">
-    <a href="#fridge">Fridge</a>
-    <a href="#history">History</a>
+    <a href="#fridge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM6 10h12M9.5 6v1M9.5 13v3"/></svg>Fridge</a>
+    <a href="#recipes"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 11h19M5 11v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6M9 3.5v3M15 3.5v3"/></svg>Recipes</a>
+    <a href="#history"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5V12l3 2"/></svg>History</a>
   </nav>
   <script src="/static/vendor/zxing-reader.js"></script>
   <script type="module" src="/static/app.js"></script>

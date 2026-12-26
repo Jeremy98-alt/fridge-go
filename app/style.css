@@ -33,7 +33,7 @@ main, .screen {
 main {
   max-width: 480px;
   margin: 0 auto;
-  padding: max(20px, env(safe-area-inset-top)) 20px calc(90px + env(safe-area-inset-bottom)); /* room for the bar */
+  padding: max(20px, env(safe-area-inset-top)) 20px calc(108px + env(safe-area-inset-bottom)); /* room for the bar */
 }
 
 h1, h2, p { margin: 0; }
@@ -96,6 +96,10 @@ h1 img { display: block; width: 50%; height: auto; }
 }
 
 .primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   min-height: 72px;
   background: var(--red);
   color: var(--white);
@@ -104,6 +108,22 @@ h1 img { display: block; width: 50%; height: auto; }
 }
 .primary:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--dark); }
 .secondary { background: var(--white); color: var(--dark); }
+/* A link that looks like a main button. */
+.button-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin: 12px 0;
+  padding: 0 20px;
+  border: 4px solid var(--dark);
+  border-radius: 18px;
+  background: var(--red);
+  color: var(--white);
+  font: 400 19px "Lilita One", system-ui, sans-serif;
+  text-decoration: none;
+}
+.button-link[aria-disabled] { background: var(--white); color: var(--dark); opacity: 0.5; }
 
 #scanner { display: flex; flex-direction: column; gap: 12px; text-align: center; }
 .viewfinder {
@@ -164,7 +184,7 @@ dialog::backdrop { background: rgb(16 48 58 / 60%); }
 #fridge { background: var(--ice); }
 .items { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .items li {
-  scroll-margin-bottom: 170px; /* above the bar and the notice */
+  scroll-margin-bottom: 186px; /* above the bar and the notice */
   display: flex;
   gap: 12px;
   align-items: center;
@@ -188,6 +208,8 @@ dialog::backdrop { background: rgb(16 48 58 / 60%); }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.primary .icon { width: 36px; height: 36px; margin: 0; }
+nav .icon { width: 26px; height: 26px; margin: 0; }
 .items .soon { background: var(--yellow); }
 .items .expired { background: var(--red); color: var(--white); }
 .item-name { font-weight: 600; }
@@ -206,15 +228,23 @@ input {
   font: inherit;
   color: inherit;
 }
-#history-empty, #fridge-empty { margin: 12px 0; }
+#history-empty, #fridge-empty, #recipes-empty { margin: 12px 0; }
 .items:empty { display: none; }
+#recipes-title { margin-bottom: 12px; }
+#recipe-help { margin-top: 14px; }
+#recipe-items li { padding: 0; }
+#recipe-items label { flex: 1; display: flex; gap: 12px; align-items: center; margin: 0; padding: 10px 12px; cursor: pointer; }
+#recipe-items label > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#recipe-items label > span > span { display: block; }
+#recipe-items input { flex: none; width: 28px; min-height: 28px; margin: 0; accent-color: var(--dark); }
+#recipe-items label:has(:disabled) { opacity: 0.5; cursor: default; }
 #clear-history { margin-bottom: 10px; }
 .item-date { font-weight: 400; }
 
 /* A short notice above the bar at the bottom. */
 #toast {
   position: fixed;
-  inset: auto 16px calc(84px + env(safe-area-inset-bottom));
+  inset: auto 16px calc(100px + env(safe-area-inset-bottom));
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -243,19 +273,22 @@ nav {
   inset: auto 0 0;
   display: flex;
   justify-content: center;
-  gap: 10px;
-  padding: 8px 20px calc(8px + env(safe-area-inset-bottom));
+  gap: 6px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
   background: var(--white);
   border-top: 4px solid var(--dark);
 }
 nav a {
   flex: 1;
-  max-width: 230px;
-  padding: 10px;
+  max-width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
   border: 3px solid transparent;
   border-radius: 14px;
-  font: 400 19px "Lilita One", system-ui, sans-serif;
-  text-align: center;
+  font: 400 16px/1.2 "Lilita One", system-ui, sans-serif;
   text-decoration: none;
 }
 nav a[aria-current] { background: var(--yellow); border-color: var(--dark); }
