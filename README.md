@@ -16,9 +16,10 @@ Know what is in your fridge before it expires. Scan your food, add the expiry da
 - Saves it with its expiry date: pick a day, or press +3, +5 or +10 days.
 - Lists your food with the first to expire at the top: red if expired, yellow if 5 days or less are left. If you remove something by mistake, you can undo it.
 - Has a mascot that is happy, worried or sad, depending on what is about to expire.
+- Searches Google for recipes with the products you pick, starting from what expires first.
 - Keeps a history of the last 100 barcodes, to add a product again without scanning it.
 
-There is no account: everything is saved only in your browser. On a phone, add the app to the home screen and open it from there.
+There is no account: everything is saved only in your browser. The recipe search sends the names of the products you pick to Google, only when you press the button. On a phone, add the app to the home screen and open it from there.
 
 It is an early version. What comes next is in the [issues](https://github.com/Jeremy98-alt/fridge-go/issues).
 
@@ -83,6 +84,7 @@ app/                     Front end, sent to the browser as it is
 ├── app.js               Camera, barcode reading, result, food list on the page
 ├── fridge.js            Saves the food list and corrections in the browser, counts the days left
 ├── history.js           Saves the barcode history in the browser
+├── recipes.js           Picks the products for a recipe and writes the search
 ├── fonts/, img/         Typeface, logo and icons
 └── vendor/              ZXing, the library that reads barcodes (zxing-wasm 3.1.9)
 tests/                   Tests, which never use the network

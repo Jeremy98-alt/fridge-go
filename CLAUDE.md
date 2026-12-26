@@ -1,7 +1,7 @@
 # Fridge Go
 
 Web app that tracks the food in your fridge and shows what expires first.
-Current state: scan a product or write it by hand, add its expiry date, see it in a list sorted by expiry. The list is saved in the browser (`localStorage`). No alerts, accounts or database yet. It is live at https://fridge-go.vercel.app. Planned work is in the GitHub issues.
+Current state: scan a product or write it by hand, add its expiry date, see it in a list sorted by expiry. The list is saved in the browser (`localStorage`). No alerts, accounts or database yet. Recipes are a Google search with the products the user picks. It is live at https://fridge-go.vercel.app. Planned work is in the GitHub issues.
 
 ## Commands
 
