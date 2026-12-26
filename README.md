@@ -1,1 +1,61 @@
-# fridge-go
+# Fridge Go
+
+Know what is in your fridge before it expires. A web app that keeps track of your food and warns you before it goes bad.
+
+**Current status:** scanning prototype. The app reads a barcode and shows the product. Expiry dates, accounts and the database come next.
+
+## Run it on a Mac
+
+You only need [uv](https://docs.astral.sh/uv/), which also installs Python:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Then, from the project folder:
+
+```bash
+uv sync
+uv run uvicorn src.main:fridgego --reload
+```
+
+The app runs at <http://localhost:8000> and uses the Mac's webcam. The API documentation is at <http://localhost:8000/docs>.
+
+On a phone the camera only works over `https`, so you need the deployed app.
+
+## Tests
+
+```bash
+uv run pytest
+uv run ruff check
+```
+
+## Project layout
+
+```text
+src/                     Back end, in Python
+├── main.py              Entry point: puts the page and the API together
+├── api.py               The /api/products/{barcode} endpoint
+├── barcode.py           Checks that a barcode is valid
+└── openfoodfacts.py     Looks products up on Open Food Facts
+app/                     Front end, sent to the browser as it is
+├── index.html           The page
+├── style.css            Colors and layout
+├── app.js               Camera, barcode reading, result
+├── fonts/, img/         Typeface, logo and icons
+└── vendor/              ZXing, the library that reads barcodes (zxing-wasm 3.1.9)
+tests/                   Tests, which never use the network
+```
+
+The browser finds everything in `app/` under `/static/`.
+
+The app, code and documentation are in English. Product names are shown in Italian when Open Food Facts has them.
+
+## Known limits
+
+- Open Food Facts allows 15 product lookups per minute per IP address. The deployed app makes them from the server, so all users share that limit.
+- Product data is written by volunteers: it can be missing or wrong.
+
+## Credits
+
+Data from [Open Food Facts](https://world.openfoodfacts.org) (ODbL license). Barcode reading by [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT). Lilita One typeface (OFL).
