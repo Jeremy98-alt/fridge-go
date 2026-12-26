@@ -4,7 +4,7 @@
 //   3. shows the result on the page;
 //   4. adds the product to the food list, which fridge.js saves in the browser.
 
-import { addItem, describeExpiry, loadItems, removeItem } from "./fridge.js";
+import { addItem, dateInDays, describeExpiry, loadItems, removeItem } from "./fridge.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -204,6 +204,11 @@ $("manual").addEventListener("submit", (event) => {
   else showMessage("Type the barcode first.");
 });
 $("add").addEventListener("submit", addShownProduct);
+// The shortcuts only fill in the date: the user can still change it before adding.
+$("shortcuts").addEventListener("click", (event) => {
+  const { days } = event.target.dataset;
+  if (days) $("expiry").value = dateInDays(Number(days));
+});
 document.addEventListener("visibilitychange", () => {
   // Turn the camera off when the user switches to another app.
   if (document.hidden && cameraStream) closeCamera();

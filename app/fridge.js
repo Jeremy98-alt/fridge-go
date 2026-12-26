@@ -30,6 +30,13 @@ function saveItems(items) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
 }
 
+/** Return the date this many days from today, as YYYY-MM-DD. */
+export function dateInDays(days, now = new Date()) {
+  // The local date, written in UTC only to format it: the day cannot shift.
+  const date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + days));
+  return date.toISOString().slice(0, 10);
+}
+
 /** Describe how close a date is: { status: "expired" | "soon" | "fresh", text }. */
 export function describeExpiry(expiry, now = new Date()) {
   const [year, month, day] = expiry.split("-").map(Number);
