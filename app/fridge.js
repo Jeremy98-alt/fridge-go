@@ -35,9 +35,9 @@ export function updateItem(id, changes) {
   saveItems(loadItems().map((item) => (item.id === id ? { ...item, ...changes } : item)));
 }
 
-/** Put back a product that was removed, as it was. Throws if the browser cannot save. */
-export function restoreItem(item) {
-  saveItems([...loadItems().filter(({ id }) => id !== item.id), item]);
+/** Put back products that were removed, as they were. Throws if the browser cannot save. */
+export function restoreItems(items) {
+  saveItems([...loadItems(), ...items]);
 }
 
 export function removeItem(id) {

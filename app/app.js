@@ -16,7 +16,7 @@ import {
   loadItems,
   removeCorrection,
   removeItem,
-  restoreItem,
+  restoreItems,
   saveCorrection,
   updateItem,
 } from "./fridge.js";
@@ -43,6 +43,7 @@ let searchId = 0; // changes on every search: drops answers that arrive late
 let foundProduct = null; // the product as Open Food Facts describes it
 let shownProduct = null; // the same with the user's corrections, ready to be added to the list
 let toastTimer = null; // closes the notice at the bottom
+let removedItems = []; // what Undo puts back: all the products removed while the notice is open
 let editor = null; // what the editor is open on: { mode: "screen" | "item" | "new", product }
 
 function showMessage(text) {
@@ -60,10 +61,8 @@ function moveMascot(action) {
 function showToast(text, undo = null) {
   $("toast-text").textContent = text;
   $("undo").hidden = !undo;
-  $("undo").onclick = () => {
-    hideToast();
-    undo();
-  };
+  $("undo").onclick = undo;
+  if (!undo) removedItems = [];
   $("toast-box").hidden = false;
   startToastTimer();
 }
@@ -76,6 +75,7 @@ function startToastTimer() {
 function hideToast() {
   clearTimeout(toastTimer);
   $("toast-box").hidden = true;
+  removedItems = [];
 }
 
 /** Open or close the field to type a barcode. */
@@ -304,7 +304,9 @@ async function removeRow(item, row, name) {
   const position = [...$("items").children].indexOf(row);
   removeItem(item.id);
   showMessage("");
-  showToast(`${name} removed.`, () => undoRemove(item));
+  removedItems.push(item);
+  const count = removedItems.length;
+  showToast(count === 1 ? `${name} removed.` : `${count} products removed.`, undoRemove);
   await shrink(row);
   showItems();
   // The button that was pressed is gone: keyboard users go on from the next row.
@@ -325,14 +327,21 @@ async function shrink(row) {
   await row.animate([start, end], { duration: 200, easing: "ease-in" }).finished;
 }
 
-function undoRemove(item) {
+function undoRemove() {
+  const items = removedItems;
   try {
-    restoreItem(item);
+    restoreItems(items);
   } catch {
+    hideToast();
     showMessage("This browser cannot save the product. Check that private browsing is off.");
     return;
   }
-  showItems(item.id);
+  const { id, name } = items.at(-1);
+  showItems(id);
+  // The Undo button is about to go: keyboard users go on from the product that is back.
+  $("items").querySelector(".entering .remove")?.focus({ preventScroll: true });
+  const what = items.length === 1 ? `${name ?? "Product"} is` : `${items.length} products are`;
+  showToast(`${what} back in your fridge.`);
 }
 
 function formatDate(date) {
@@ -541,13 +550,9 @@ for (const shortcuts of document.querySelectorAll(".shortcuts")) {
 $("add-by-hand").addEventListener("click", () => {
   openEditor("new", { barcode: null, name: null, brand: null, quantity: null, image_url: null });
 });
-// Do not close the notice while the user is about to press Undo.
-for (const event of ["pointerenter", "focusin"]) {
-  $("toast-box").addEventListener(event, () => clearTimeout(toastTimer));
-}
-for (const event of ["pointerleave", "focusout"]) {
-  $("toast-box").addEventListener(event, startToastTimer);
-}
+// Do not close the notice while a keyboard user is on Undo.
+$("toast-box").addEventListener("focusin", () => clearTimeout(toastTimer));
+$("toast-box").addEventListener("focusout", startToastTimer);
 document.addEventListener("visibilitychange", () => {
   // Turn the camera off when the user switches to another app.
   if (document.hidden && cameraStream) closeCamera();
