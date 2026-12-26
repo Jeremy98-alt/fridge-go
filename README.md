@@ -1,8 +1,23 @@
+<p align="center">
+  <img src="app/img/logo.svg" alt="" width="360">
+</p>
+
 # Fridge Go
 
-Know what is in your fridge before it expires. A web app that keeps track of your food and warns you before it goes bad.
+Know what is in your fridge before it expires. Scan your food, add the expiry date, and see what to eat first.
 
-**Current status:** early version. Scan a product, add its expiry date, and find it in a list with the first to expire at the top. The list is saved only in your browser. Alerts, accounts and the database come later.
+**Try it:** <https://fridge-go.vercel.app>
+
+## What it does
+
+- Reads a barcode with the camera, or lets you type it.
+- Shows the product, with data from Open Food Facts.
+- Saves it with its expiry date: pick a day, or press +3, +5 or +10 days.
+- Lists your food with the first to expire at the top: red if expired, yellow if 5 days or less are left.
+
+There is no account: the list is saved only in your browser. On a phone, add the app to the home screen and open it from there.
+
+It is an early version. What comes next is in the [issues](https://github.com/Jeremy98-alt/fridge-go/issues).
 
 ## Run it on a Mac
 
@@ -21,7 +36,7 @@ uv run uvicorn src.main:app --reload
 
 The app runs at <http://localhost:8000> and uses the Mac's webcam. The API documentation is at <http://localhost:8000/docs>.
 
-On a phone the camera only works over `https`, so you need the deployed app.
+On a phone the camera only works over `https`, so use the live app, or the preview that Vercel creates for each pull request.
 
 ## Tests
 
@@ -29,6 +44,10 @@ On a phone the camera only works over `https`, so you need the deployed app.
 uv run pytest
 uv run ruff check
 ```
+
+They cover the back end. The front end is checked by hand in a browser.
+
+Both commands also run on GitHub for every pull request, with a check that the app starts.
 
 ## Releases
 
@@ -63,7 +82,11 @@ app/                     Front end, sent to the browser as it is
 ├── fonts/, img/         Typeface, logo and icons
 └── vendor/              ZXing, the library that reads barcodes (zxing-wasm 3.1.9)
 tests/                   Tests, which never use the network
+docs/                    What each folder does, in more detail
+.github/                 CI, release workflow and pull request template
 ```
+
+Read more about [`app/`](docs/app.md), [`src/`](docs/src.md) and [`tests/`](docs/tests.md).
 
 The browser finds everything in `app/` under `/static/`.
 
@@ -72,9 +95,10 @@ The app, code and documentation are in English. Product names are shown in Itali
 ## Known limits
 
 - The food list lives in one browser on one device. Clearing the browser data deletes it. Safari on iPhone may also delete it after about a week without opening the site: adding the app to the home screen avoids this.
+- There are no alerts: open the app to see what is about to expire.
 - Only products found on Open Food Facts can be added.
 - Open Food Facts allows 15 product lookups per minute per IP address. The deployed app makes them from the server, so all users share that limit.
-- Product data is written by volunteers: it can be missing or wrong.
+- Product data is written by volunteers: it can be missing or wrong, and it cannot be corrected in the app yet.
 
 ## Credits
 
