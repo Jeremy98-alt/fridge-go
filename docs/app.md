@@ -7,13 +7,15 @@ The page the user sees. It is plain HTML, CSS and JavaScript, sent to the browse
 1. Opens the camera and looks for a barcode in the video frames. The user can also type the barcode.
 2. Asks the back end for the product at `/api/products/{barcode}`.
 3. Shows name, brand, quantity and photo, or an error message.
+4. Adds the product to the food list with its expiry date. The list shows the first to expire at the top, in red if expired and in yellow if 5 days or less are left.
 
 ## What is inside
 
 | File | Role |
 | --- | --- |
 | `index.html` | The single page of the app |
-| `app.js` | Camera, barcode reading, search and result |
+| `app.js` | Camera, barcode reading, search, result and food list on the page |
+| `fridge.js` | Saves the food list and works out how many days are left |
 | `style.css` | Colors and layout |
 | `manifest.webmanifest` | Name, colors and icons for adding the app to the home screen |
 | `fonts/`, `img/` | Typeface, logo and icons |
@@ -24,3 +26,4 @@ The page the user sees. It is plain HTML, CSS and JavaScript, sent to the browse
 - The camera only works over `https` or on `localhost`.
 - The camera turns off after a successful read, or when the user leaves the page.
 - Barcodes are read in the browser: no video is sent to the server.
+- The food list is saved in the browser with `localStorage`, and never sent to the server. Each device, browser and web address has its own list, so a Vercel preview does not show the products of the live app.
