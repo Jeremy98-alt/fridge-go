@@ -54,11 +54,11 @@
 
       <form id="manual" class="card">
         <label for="barcode-input">Or type the barcode</label>
-        <div class="row">
-          <input id="barcode-input" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Usually 13 digits">
-          <button class="secondary" type="submit">Search</button>
+        <input id="barcode-input" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Usually 13 digits">
+        <div class="manual-buttons">
+          <button id="add-by-hand" class="secondary small-button" type="button">Add without a barcode</button>
+          <button class="primary-small small-button" type="submit">Search</button>
         </div>
-        <button id="add-by-hand" class="secondary small-button" type="button">Add without a barcode</button>
       </form>
 
       <section id="fridge" class="card" aria-labelledby="fridge-title" hidden>

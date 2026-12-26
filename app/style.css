@@ -105,7 +105,9 @@ dialog::backdrop { background: rgb(16 48 58 / 60%); }
 #edit input { display: block; width: 100%; margin-top: 4px; }
 #edit-error { color: var(--red); font-weight: 600; }
 #edit-error:empty, #edit-notice:empty { display: none; }
-#add-by-hand { margin-top: 12px; }
+#manual input { width: 100%; }
+.manual-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.manual-buttons button { flex: 1 0 auto; }
 .primary-small { background: var(--red); color: var(--white); }
 /* A box inside the product card: same shape, but lighter and thinner. */
 #add { flex-basis: 100%; min-width: 0; padding: 14px; background: var(--pale); border: 3px solid var(--dark); border-radius: 16px; }
