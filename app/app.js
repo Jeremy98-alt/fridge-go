@@ -291,7 +291,9 @@ function fillRow(templateId, item) {
 
 function createRow(item) {
   const { row, name } = fillRow("item-template", item);
-  row.querySelector(".edit").addEventListener("click", () => openEditor("item", item));
+  const editButton = row.querySelector(".edit");
+  editButton.setAttribute("aria-label", `Edit ${name}`);
+  editButton.addEventListener("click", () => openEditor("item", item));
   const removeButton = row.querySelector(".remove");
   removeButton.setAttribute("aria-label", `Remove ${name}`);
   removeButton.addEventListener("click", () => removeRow(item, row, name));
