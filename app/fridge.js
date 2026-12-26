@@ -23,10 +23,11 @@ export function isSameBarcode(a, b) {
   return a.padStart(14, "0") === b.padStart(14, "0");
 }
 
-/** Save a product with its expiry date (YYYY-MM-DD). Throws if the browser cannot save. */
+/** Save a product with its expiry date (YYYY-MM-DD) and return its id. Throws if the browser cannot save. */
 export function addItem(product, expiry) {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   saveItems([...loadItems(), { ...product, id, expiry }]);
+  return id;
 }
 
 /** Change some fields of a saved product. Throws if the browser cannot save. */

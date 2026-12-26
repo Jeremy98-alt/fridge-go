@@ -164,6 +164,7 @@ dialog::backdrop { background: rgb(16 48 58 / 60%); }
 #fridge { background: var(--ice); }
 .items { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .items li {
+  scroll-margin-bottom: 170px; /* above the bar and the notice */
   display: flex;
   gap: 12px;
   align-items: center;
@@ -280,3 +281,48 @@ nav a[aria-current] { background: var(--yellow); border-color: var(--dark); }
 
 footer { font-size: 15px; text-align: center; }
 a { color: inherit; }
+
+/* ---------- Movement ---------- */
+
+/* Only for people who did not ask their device to reduce it. */
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: transform 80ms; }
+  button:active { transform: scale(0.96); }
+  .primary:active { transform: translateY(5px); }
+
+  .card:is(#product, #manual), dialog[open], #toast-box { animation: pop 200ms ease-out; }
+  .items .entering { animation: pop 280ms ease-out; }
+
+  /* The mascot runs during a search. The origins are the hips and the shoulders. */
+  [data-action="running"] .runner { animation: bounce 200ms ease-in-out infinite alternate; }
+  [data-action="running"] :is(.leg.back, .arm.front) { animation: swing 200ms ease-in-out infinite alternate; }
+  [data-action="running"] :is(.leg.front, .arm.back) { animation: swing 200ms ease-in-out infinite alternate-reverse; }
+  [data-action="running"] .speed { animation: rush 400ms linear infinite; }
+  .leg.back { transform-origin: 440px 740px; }
+  .leg.front { transform-origin: 640px 740px; }
+  .arm.back { transform-origin: 330px 500px; }
+  .arm.front { transform-origin: 740px 470px; }
+
+  /* It jumps twice, with its arms up, when a product is added. */
+  [data-action="cheering"] .runner { animation: jump 300ms ease-out 2; }
+  [data-action="cheering"] .arm.back { animation: raise-back 600ms ease-out; }
+  [data-action="cheering"] .arm.front { animation: raise-front 600ms ease-out; }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.9); }
+  70% { opacity: 1; transform: scale(1.03); }
+}
+@keyframes bounce { to { transform: translateY(-36px); } }
+@keyframes swing {
+  from { transform: rotate(18deg); }
+  to { transform: rotate(-28deg); }
+}
+@keyframes rush {
+  from { opacity: 0; transform: translateX(70px); }
+  50% { opacity: 1; }
+  to { opacity: 0; transform: translateX(-70px); }
+}
+@keyframes jump { 50% { transform: translateY(-110px); } }
+@keyframes raise-back { 25%, 75% { transform: rotate(75deg); } }
+@keyframes raise-front { 25%, 75% { transform: rotate(-35deg); } }

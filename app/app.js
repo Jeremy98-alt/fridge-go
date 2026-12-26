@@ -49,6 +49,13 @@ function showMessage(text) {
   $("message").textContent = text;
 }
 
+/** Make the mascot move: "running", "cheering" or "" to stop. style.css has the movements. */
+function moveMascot(action) {
+  delete $("mascot").dataset.action;
+  $("mascot").getBoundingClientRect(); // without this, the same movement would not start again
+  if (action) $("mascot").dataset.action = action;
+}
+
 /** Show a notice at the bottom for a few seconds. With `undo`, it has a button that calls it. */
 function showToast(text, undo = null) {
   $("toast-text").textContent = text;
@@ -159,6 +166,7 @@ async function checkFridge(barcode) {
   }
   addToHistory(barcode, { result: "found", name: items[0].name });
   searchId++; // drop the answer of an earlier search
+  moveMascot("");
   $("product").hidden = true;
   showMessage("");
   $("duplicate-items").replaceChildren(...items.map(createDuplicateRow));
@@ -185,6 +193,7 @@ async function searchProduct(barcode) {
   const currentSearch = ++searchId;
   $("product").hidden = true;
   showMessage("Looking for the product…");
+  moveMascot("running");
   try {
     const response = await fetch(`/api/products/${encodeURIComponent(barcode)}`);
     const data = await response.json();
@@ -192,6 +201,7 @@ async function searchProduct(barcode) {
     else if (response.status === 404) addToHistory(barcode, { result: "missing" });
     else if (response.status !== 400) addToHistory(barcode);
     if (currentSearch !== searchId) return;
+    moveMascot("");
     if (response.ok) {
       showProduct(data);
     } else {
@@ -200,6 +210,7 @@ async function searchProduct(barcode) {
     }
   } catch {
     if (currentSearch !== searchId) return;
+    moveMascot("");
     const problem = "Cannot connect. Check your connection and try again.";
     showMessage(problem);
     offerToAdd(barcode, problem);
@@ -247,7 +258,8 @@ function showCorrectedProduct() {
 
 // ---------- 4. Food list ----------
 
-function showItems() {
+/** Show the list. The product with `newId`, if any, comes in with a small jump. */
+function showItems(newId = null) {
   const items = loadItems();
   $("fridge-empty").hidden = items.length > 0;
   $("fridge-note").hidden = items.length === 0;
@@ -257,6 +269,9 @@ function showItems() {
   $("mood").textContent = text;
   $("mood").hidden = items.length === 0;
   $("items").replaceChildren(...items.map(createRow));
+  const newRow = $("items").children[items.findIndex((item) => item.id === newId)];
+  newRow?.classList.add("entering");
+  newRow?.scrollIntoView({ block: "nearest" });
 }
 
 /** Copy a row template and write the product in it. */
@@ -282,16 +297,29 @@ function createRow(item) {
   return row;
 }
 
-function removeRow(item, row, name) {
+async function removeRow(item, row, name) {
   const position = [...$("items").children].indexOf(row);
   removeItem(item.id);
   showMessage("");
   showToast(`${name} removed.`, () => undoRemove(item));
+  await shrink(row);
   showItems();
   // The button that was pressed is gone: keyboard users go on from the next row.
+  if (document.activeElement !== document.body) return;
   const rows = $("items").children;
   const next = rows[Math.min(position, rows.length - 1)]?.querySelector(".remove") ?? $("scan");
   next.focus({ preventScroll: true });
+}
+
+/** Close a row little by little, or do nothing if the user prefers less movement. */
+async function shrink(row) {
+  row.inert = true; // no second press in the meantime
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  row.style.overflow = "hidden";
+  row.style.minHeight = "0";
+  const start = { height: `${row.offsetHeight}px`, opacity: 1, transform: "none" };
+  const end = { height: "0", paddingBlock: "0", marginBottom: "-10px", opacity: 0, transform: "scale(0.8)" };
+  await row.animate([start, end], { duration: 200, easing: "ease-in" }).finished;
 }
 
 function undoRemove(item) {
@@ -301,7 +329,7 @@ function undoRemove(item) {
     showMessage("This browser cannot save the product. Check that private browsing is off.");
     return;
   }
-  showItems();
+  showItems(item.id);
 }
 
 function formatDate(date) {
@@ -323,23 +351,25 @@ function closeProduct() {
 
 function addShownProduct(event) {
   event.preventDefault();
+  let id;
   try {
-    addItem(shownProduct, $("expiry").value);
+    id = addItem(shownProduct, $("expiry").value);
   } catch {
     showMessage("This browser cannot save the product. Check that private browsing is off.");
     return;
   }
   $("product").hidden = true;
-  showAdded(shownProduct.name);
+  showAdded(shownProduct.name, id);
 }
 
 /** The product is in the list: show it, and get ready for the next one. */
-function showAdded(name) {
+function showAdded(name, id) {
   // Ask the browser not to clear the list when it runs out of space.
   navigator.storage?.persist?.().catch(() => {});
   $("barcode-input").value = "";
   showManual(false);
-  showItems();
+  showItems(id);
+  moveMascot("cheering");
   showMessage("");
   showToast(`${name ?? "Product"} added to your fridge.`);
 }
@@ -389,14 +419,15 @@ function saveEdit(event) {
   const isCorrected = Object.keys(correction).some(
     (key) => correction[key] !== (product[key] ?? null)
   );
+  let id;
   const isSaved = applyEdit(() => {
     if (product.barcode && isCorrected) saveCorrection(product.barcode, correction);
     if (mode === "item") updateItem(product.id, { ...correction, expiry });
-    if (mode === "new") addItem({ ...product, ...correction }, expiry);
+    if (mode === "new") id = addItem({ ...product, ...correction }, expiry);
   });
   if (isSaved && mode === "new") {
     if (product.barcode) addToHistory(product.barcode);
-    showAdded(correction.name);
+    showAdded(correction.name, id);
   }
 }
 
