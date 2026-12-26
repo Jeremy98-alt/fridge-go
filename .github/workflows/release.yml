@@ -1,0 +1,44 @@
+name: Release
+
+# Pushing a tag such as v0.2.0 moves the production branch to it. Vercel deploys that branch.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+  checks: read
+
+# One release at a time, never interrupted halfway.
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check that the tag is on main
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$TAG is not on main. Merge the pull request first, then tag main."
+            exit 1
+          fi
+      - name: Check that CI passed
+        run: |
+          result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$(git rev-parse HEAD)/check-runs?check_name=test&app_id=15368" \
+            --jq '.check_runs[0].conclusion // "missing or still running"')
+          if [ "$result" != "success" ]; then
+            echo "::error::CI on this commit: $result. When it is green, run this workflow again."
+            exit 1
+          fi
+      - name: Move production to the tag
+        run: git push origin "HEAD:refs/heads/production"
+      - name: Create the GitHub release
+        run: gh release view "$TAG" || gh release create "$TAG" --verify-tag --generate-notes
