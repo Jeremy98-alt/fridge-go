@@ -187,7 +187,8 @@ input {
   font: inherit;
   color: inherit;
 }
-#history-empty { margin: 12px 0; }
+#history-empty, #fridge-empty { margin: 12px 0; }
+.items:empty { display: none; }
 #clear-history { margin-bottom: 10px; }
 .item-date { font-weight: 400; }
 
