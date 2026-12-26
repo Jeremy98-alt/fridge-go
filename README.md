@@ -11,7 +11,7 @@ Know what is in your fridge before it expires. Scan your food, add the expiry da
 ## What it does
 
 - Reads a barcode with the camera, or lets you type it.
-- Shows the product, with data from Open Food Facts.
+- Shows the product, with data from Open Food Facts. If something is wrong, you can correct it, and the app remembers it.
 - Saves it with its expiry date: pick a day, or press +3, +5 or +10 days.
 - Lists your food with the first to expire at the top: red if expired, yellow if 5 days or less are left.
 
@@ -78,7 +78,7 @@ app/                     Front end, sent to the browser as it is
 ├── index.html           The page
 ├── style.css            Colors and layout
 ├── app.js               Camera, barcode reading, result, food list on the page
-├── fridge.js            Saves the food list in the browser, counts the days left
+├── fridge.js            Saves the food list and corrections in the browser, counts the days left
 ├── fonts/, img/         Typeface, logo and icons
 └── vendor/              ZXing, the library that reads barcodes (zxing-wasm 3.1.9)
 tests/                   Tests, which never use the network
@@ -98,7 +98,7 @@ The app, code and documentation are in English. Product names are shown in Itali
 - There are no alerts: open the app to see what is about to expire.
 - Only products found on Open Food Facts can be added.
 - Open Food Facts allows 15 product lookups per minute per IP address. The deployed app makes them from the server, so all users share that limit.
-- Product data is written by volunteers: it can be missing or wrong, and it cannot be corrected in the app yet.
+- Product data is written by volunteers: it can be missing or wrong. Corrections made in the app stay in your browser: they are not sent to Open Food Facts.
 
 ## Credits
 
