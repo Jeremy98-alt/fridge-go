@@ -95,9 +95,9 @@ video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .small-button { min-height: 44px; padding: 0 12px; border-width: 3px; border-radius: 14px; font-size: 16px; }
 #edit-product { align-self: flex-start; }
 
-#editor { width: min(440px, calc(100% - 32px)); color: var(--dark); }
-#editor::backdrop { background: rgb(16 48 58 / 60%); }
-#edit { display: flex; flex-direction: column; gap: 12px; }
+dialog { width: min(440px, calc(100% - 32px)); color: var(--dark); }
+dialog::backdrop { background: rgb(16 48 58 / 60%); }
+.dialog-content { display: flex; flex-direction: column; gap: 12px; }
 #edit label { margin: 0; }
 #edit input { display: block; width: 100%; margin-top: 4px; }
 #edit-error { color: var(--red); font-weight: 600; }
@@ -113,8 +113,8 @@ video { width: 100%; height: 100%; object-fit: cover; display: block; }
 #shortcuts button { flex: 1; min-height: 44px; padding: 0 4px; border-width: 3px; border-radius: 14px; font-size: 16px; }
 
 #fridge { background: var(--ice); }
-#items { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-#items li {
+.items { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.items li {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -123,13 +123,13 @@ video { width: 100%; height: 100%; object-fit: cover; display: block; }
   border: 3px solid var(--dark);
   border-radius: 14px;
 }
-#items li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-#items .item-buttons { flex: none; display: flex; flex-direction: column; gap: 6px; }
-#items .remove { background: var(--red); color: var(--white); }
-#items .soon { background: var(--yellow); }
-#items .expired { background: var(--red); color: var(--white); }
+.items li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.items .item-buttons { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.items .remove { background: var(--red); color: var(--white); }
+.items .soon { background: var(--yellow); }
+.items .expired { background: var(--red); color: var(--white); }
 /* Red on red would disappear. */
-#items .expired .remove { background: var(--white); color: var(--dark); }
+.items .expired .remove { background: var(--white); color: var(--dark); }
 .item-name, .item-expiry { font-weight: 600; }
 .item-details:empty { display: none; }
 

@@ -61,7 +61,7 @@
 
     <section id="fridge" class="card" aria-labelledby="fridge-title" hidden>
       <h2 id="fridge-title">In your fridge</h2>
-      <ul id="items"></ul>
+      <ul id="items" class="items"></ul>
       <p class="small">Saved only in this browser, on this device.</p>
     </section>
     <template id="item-template">
@@ -78,8 +78,29 @@
       </li>
     </template>
 
+    <dialog id="duplicates" class="card" aria-labelledby="duplicates-title">
+      <div class="dialog-content">
+        <h2 id="duplicates-title">Already in your fridge</h2>
+        <ul id="duplicate-items" class="items"></ul>
+        <button id="add-another" class="primary-small" type="button">Add another</button>
+        <button id="close-duplicates" class="secondary" type="button">Close</button>
+      </div>
+    </dialog>
+    <template id="duplicate-template">
+      <li>
+        <div>
+          <p class="item-name"></p>
+          <p class="item-details small"></p>
+          <p class="item-expiry small"></p>
+        </div>
+        <div class="item-buttons">
+          <button class="update secondary small-button" type="button">Update it</button>
+        </div>
+      </li>
+    </template>
+
     <dialog id="editor" class="card" aria-labelledby="editor-title">
-      <form id="edit">
+      <form id="edit" class="dialog-content">
         <h2 id="editor-title">Edit the product</h2>
         <label>Name <input id="edit-name" maxlength="100" autocomplete="off"></label>
         <label>Brand <input id="edit-brand" maxlength="100" autocomplete="off"></label>
