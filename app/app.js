@@ -10,6 +10,7 @@ import {
   dateInDays,
   describeExpiry,
   findCorrection,
+  findItems,
   loadItems,
   removeCorrection,
   removeItem,
@@ -103,7 +104,7 @@ async function readUntilBarcode(currentScan) {
       if (result?.isValid) {
         closeCamera();
         navigator.vibrate?.(80);
-        await searchProduct(result.text);
+        await checkFridge(result.text);
         return;
       }
     }
@@ -112,6 +113,36 @@ async function readUntilBarcode(currentScan) {
 }
 
 // ---------- 2. Search ----------
+
+/** Look for the product, unless it is already in the list: then ask the user what to do. */
+async function checkFridge(barcode) {
+  const items = findItems(barcode);
+  if (items.length === 0) {
+    await searchProduct(barcode);
+    return;
+  }
+  searchId++; // drop the answer of an earlier search
+  $("product").hidden = true;
+  showMessage("");
+  $("duplicate-items").replaceChildren(...items.map(createDuplicateRow));
+  $("add-another").onclick = () => {
+    $("duplicates").close();
+    searchProduct(barcode);
+  };
+  $("duplicates").showModal();
+}
+
+function createDuplicateRow(item) {
+  const { row, name } = fillRow("duplicate-template", item);
+  const button = row.querySelector(".update");
+  button.setAttribute("aria-label", `Update ${name}, ${formatDate(item.expiry)}`);
+  button.addEventListener("click", () => {
+    $("duplicates").close();
+    $("barcode-input").value = "";
+    openEditor(item);
+  });
+  return row;
+}
 
 async function searchProduct(barcode) {
   const currentSearch = ++searchId;
@@ -164,9 +195,10 @@ function showItems() {
   $("items").replaceChildren(...items.map(createRow));
 }
 
-function createRow(item) {
+/** Copy a row template and write the product in it. */
+function fillRow(templateId, item) {
   const { status, text } = describeExpiry(item.expiry);
-  const row = $("item-template").content.firstElementChild.cloneNode(true);
+  const row = $(templateId).content.firstElementChild.cloneNode(true);
   const name = item.name ?? "Unnamed product";
   row.classList.add(status);
   row.querySelector(".item-name").textContent = name;
@@ -174,6 +206,11 @@ function createRow(item) {
     .filter(Boolean)
     .join(", ");
   row.querySelector(".item-expiry").textContent = `${text} (${formatDate(item.expiry)})`;
+  return { row, name };
+}
+
+function createRow(item) {
+  const { row, name } = fillRow("item-template", item);
   const editButton = row.querySelector(".edit");
   editButton.setAttribute("aria-label", `Edit ${name}`);
   editButton.addEventListener("click", () => openEditor(item));
@@ -276,9 +313,10 @@ $("manual").addEventListener("submit", (event) => {
   event.preventDefault();
   closeCamera();
   const barcode = $("barcode-input").value.replace(/\s/g, "");
-  if (barcode) searchProduct(barcode);
+  if (barcode) checkFridge(barcode);
   else showMessage("Type the barcode first.");
 });
+$("close-duplicates").addEventListener("click", () => $("duplicates").close());
 $("close-product").addEventListener("click", closeProduct);
 $("edit-product").addEventListener("click", () => openEditor());
 $("edit").addEventListener("submit", saveEdit);
