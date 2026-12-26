@@ -87,6 +87,19 @@
         <button id="close" class="secondary" type="button">Close the camera</button>
       </section>
 
+      <div class="ways">
+        <button id="type-barcode" class="secondary small-button" type="button" aria-expanded="false" aria-controls="manual">Type the barcode</button>
+        <button id="add-by-hand" class="secondary small-button" type="button">Add by hand</button>
+      </div>
+
+      <form id="manual" class="card" hidden>
+        <label for="barcode-input">Barcode</label>
+        <div class="row">
+          <input id="barcode-input" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Usually 13 digits">
+          <button class="secondary" type="submit">Search</button>
+        </div>
+      </form>
+
       <p id="message" role="status"></p>
 
       <article id="product" class="card" hidden>
@@ -111,15 +124,6 @@
           </div>
         </form>
       </article>
-
-      <form id="manual" class="card">
-        <label for="barcode-input">Or type the barcode</label>
-        <input id="barcode-input" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Usually 13 digits">
-        <div class="manual-buttons">
-          <button id="add-by-hand" class="secondary small-button" type="button">Add without a barcode</button>
-          <button class="primary-small small-button" type="submit">Search</button>
-        </div>
-      </form>
 
       <section id="fridge" class="card" aria-labelledby="fridge-title" hidden>
         <h2 id="fridge-title">In your fridge</h2>

@@ -45,6 +45,12 @@ function showMessage(text) {
   $("message").textContent = text;
 }
 
+/** Open or close the field to type a barcode. */
+function showManual(isOpen) {
+  $("manual").hidden = !isOpen;
+  $("type-barcode").setAttribute("aria-expanded", isOpen);
+}
+
 // ---------- 1. Camera ----------
 
 async function openCamera() {
@@ -53,6 +59,7 @@ async function openCamera() {
   showMessage("");
   if (!navigator.mediaDevices?.getUserMedia) {
     showMessage("The camera only works over https (or on localhost).");
+    showManual(true);
     return;
   }
   $("scan").hidden = true;
@@ -74,6 +81,7 @@ async function openCamera() {
   } catch (error) {
     if (currentScan !== scanId) return;
     closeCamera();
+    showManual(true);
     showMessage(
       error.name === "NotAllowedError"
         ? "Camera access is blocked. You can allow it in your browser settings."
@@ -181,6 +189,7 @@ function offerToAdd(barcode, problem) {
   }
   // Do not interrupt the user if they are doing something else by now.
   if ($("fridge-screen").hidden || document.querySelector("dialog[open]")) return;
+  showManual(true);
   $("barcode-input").value = barcode; // still there if they cancel
   const notice = `${problem} You can also add the product yourself (barcode ${barcode}).`;
   openEditor("new", product, notice);
@@ -190,6 +199,7 @@ function offerToAdd(barcode, problem) {
 
 function showProduct(product) {
   showMessage("");
+  showManual(false);
   foundProduct = product;
   $("add").reset();
   showCorrectedProduct();
@@ -259,6 +269,7 @@ function formatDate(date) {
 /** Go back to the barcode field, with the number still there to correct it. */
 function closeProduct() {
   $("product").hidden = true;
+  showManual(true);
   $("barcode-input").value = shownProduct.barcode;
   $("barcode-input").focus();
 }
@@ -280,6 +291,7 @@ function showAdded(name) {
   // Ask the browser not to clear the list when it runs out of space.
   navigator.storage?.persist?.().catch(() => {});
   $("barcode-input").value = "";
+  showManual(false);
   showItems();
   showMessage(`${name ?? "Product"} added to your fridge.`);
 }
@@ -409,6 +421,10 @@ $("scan").addEventListener("click", openCamera);
 $("close").addEventListener("click", closeCamera);
 $("photo").addEventListener("error", () => {
   $("photo").hidden = true;
+});
+$("type-barcode").addEventListener("click", () => {
+  showManual($("manual").hidden);
+  if (!$("manual").hidden) $("barcode-input").focus();
 });
 $("manual").addEventListener("submit", (event) => {
   event.preventDefault();
