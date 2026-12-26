@@ -37,7 +37,6 @@ main {
 }
 
 h1, h2, p { margin: 0; }
-h1 img { display: block; width: 100%; height: auto; }
 h2 { font: 400 28px/1.1 "Lilita One", system-ui, sans-serif; overflow-wrap: anywhere; }
 h2:focus { outline: none; }
 
@@ -50,6 +49,51 @@ button {
   cursor: pointer;
 }
 button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid #2f80ff; outline-offset: 3px; }
+
+/* Big when the fridge is empty, small when there is a list to show. */
+h1 { display: flex; align-items: center; justify-content: center; gap: 3%; }
+#mascot { display: block; width: 45%; height: auto; overflow: visible; }
+h1 img { display: block; width: 50%; height: auto; }
+.compact h1 { flex-direction: row-reverse; justify-content: flex-end; gap: 14px; }
+.compact #mascot { width: auto; height: 80px; }
+.compact h1 img { width: auto; height: 72px; }
+
+.happy, .worried, .sad { display: none; }
+[data-mood="happy"] .happy, [data-mood="worried"] .worried, [data-mood="sad"] .sad { display: inline; }
+#header { display: flex; align-items: center; gap: 18px; }
+#header h1 { flex: 1; }
+#header.compact h1 { flex: none; }
+/* What the mascot says, in a balloon with its tail towards it. */
+#mood {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 3px solid var(--dark);
+  border-radius: 14px;
+  background: var(--white);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+#mood::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 7px);
+  left: -9px;
+  width: 11px;
+  height: 11px;
+  border: solid var(--dark);
+  border-width: 0 0 3px 3px;
+  background: var(--white);
+  transform: rotate(45deg);
+}
+/* On very narrow screens, leave more room for the balloon. */
+@media (max-width: 350px) {
+  .compact #mascot { height: 62px; }
+  .compact h1 img { height: 52px; }
+}
 
 .primary {
   min-height: 72px;
@@ -105,9 +149,8 @@ dialog::backdrop { background: rgb(16 48 58 / 60%); }
 #edit input { display: block; width: 100%; margin-top: 4px; }
 #edit-error { color: var(--red); font-weight: 600; }
 #edit-error:empty, #edit-notice:empty { display: none; }
-#manual input { width: 100%; }
-.manual-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-.manual-buttons button { flex: 1 0 auto; }
+.ways { display: flex; gap: 10px; }
+.ways button { flex: 1; }
 .primary-small { background: var(--red); color: var(--white); }
 /* A box inside the product card: same shape, but lighter and thinner. */
 #add { flex-basis: 100%; min-width: 0; padding: 14px; background: var(--pale); border: 3px solid var(--dark); border-radius: 16px; }
@@ -121,6 +164,7 @@ dialog::backdrop { background: rgb(16 48 58 / 60%); }
 #fridge { background: var(--ice); }
 .items { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .items li {
+  scroll-margin-bottom: 170px; /* above the bar and the notice */
   display: flex;
   gap: 12px;
   align-items: center;
@@ -131,12 +175,23 @@ dialog::backdrop { background: rgb(16 48 58 / 60%); }
 }
 .items li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .items .item-buttons { flex: none; display: flex; flex-direction: column; gap: 6px; }
-.items .remove { background: var(--red); color: var(--white); }
+.icon-button { width: 44px; min-height: 44px; padding: 0; border-width: 3px; border-radius: 14px; }
+.icon {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .items .soon { background: var(--yellow); }
 .items .expired { background: var(--red); color: var(--white); }
-/* Red on red would disappear. */
-.items .expired .remove { background: var(--white); color: var(--dark); }
-.item-name, .item-expiry { font-weight: 600; }
+.item-name { font-weight: 600; }
+.item-expiry { font: 400 21px/1.2 "Lilita One", system-ui, sans-serif; }
 .item-details:empty { display: none; }
 
 label { display: block; font-weight: 600; margin-bottom: 8px; }
@@ -151,9 +206,37 @@ input {
   font: inherit;
   color: inherit;
 }
-#history-empty { margin: 12px 0; }
+#history-empty, #fridge-empty { margin: 12px 0; }
+.items:empty { display: none; }
 #clear-history { margin-bottom: 10px; }
 .item-date { font-weight: 400; }
+
+/* A short notice above the bar at the bottom. */
+#toast {
+  position: fixed;
+  inset: auto 16px calc(84px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+#toast-box {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  width: min(440px, 100%);
+  min-height: 64px;
+  padding: 8px 10px 8px 18px;
+  border: 3px solid var(--white);
+  border-radius: 18px;
+  background: var(--dark);
+  color: var(--white);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+#toast-text { min-width: 0; }
+#undo { flex: none; background: var(--yellow); color: var(--dark); }
 
 nav {
   position: fixed;
@@ -179,3 +262,48 @@ nav a[aria-current] { background: var(--yellow); border-color: var(--dark); }
 
 footer { font-size: 15px; text-align: center; }
 a { color: inherit; }
+
+/* ---------- Movement ---------- */
+
+/* Only for people who did not ask their device to reduce it. */
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: transform 80ms; }
+  button:active { transform: scale(0.96); }
+  .primary:active { transform: translateY(5px); }
+
+  .card:is(#product, #manual), dialog[open], #toast-box { animation: pop 200ms ease-out; }
+  .items .entering { animation: pop 280ms ease-out; }
+
+  /* The mascot runs during a search. The origins are the hips and the shoulders. */
+  [data-action="running"] .runner { animation: bounce 200ms ease-in-out infinite alternate; }
+  [data-action="running"] :is(.leg.back, .arm.front) { animation: swing 200ms ease-in-out infinite alternate; }
+  [data-action="running"] :is(.leg.front, .arm.back) { animation: swing 200ms ease-in-out infinite alternate-reverse; }
+  [data-action="running"] .speed { animation: rush 400ms linear infinite; }
+  .leg.back { transform-origin: 440px 740px; }
+  .leg.front { transform-origin: 640px 740px; }
+  .arm.back { transform-origin: 330px 500px; }
+  .arm.front { transform-origin: 740px 470px; }
+
+  /* It jumps twice, with its arms up, when a product is added. */
+  [data-action="cheering"] .runner { animation: jump 300ms ease-out 2; }
+  [data-action="cheering"] .arm.back { animation: raise-back 600ms ease-out; }
+  [data-action="cheering"] .arm.front { animation: raise-front 600ms ease-out; }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.9); }
+  70% { opacity: 1; transform: scale(1.03); }
+}
+@keyframes bounce { to { transform: translateY(-36px); } }
+@keyframes swing {
+  from { transform: rotate(18deg); }
+  to { transform: rotate(-28deg); }
+}
+@keyframes rush {
+  from { opacity: 0; transform: translateX(70px); }
+  50% { opacity: 1; }
+  to { opacity: 0; transform: translateX(-70px); }
+}
+@keyframes jump { 50% { transform: translateY(-110px); } }
+@keyframes raise-back { 25%, 75% { transform: rotate(75deg); } }
+@keyframes raise-front { 25%, 75% { transform: rotate(-35deg); } }

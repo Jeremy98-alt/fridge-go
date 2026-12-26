@@ -13,7 +13,79 @@
 </head>
 <body>
   <main>
-    <h1><img src="/static/img/logo.svg" alt="Fridge Go" width="2210" height="1024"></h1>
+    <!-- Small by default: app.js makes it big when the fridge is empty. -->
+    <header id="header" class="compact">
+      <h1>
+        <!-- The same drawing as img/logo.svg, here so that style.css can change its parts. -->
+        <svg id="mascot" data-mood="happy" viewBox="80 20 940 1000" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g transform="translate(40 0)">
+            <path class="speed" d="M70 330h150M40 470h190M90 610h130" stroke="#fff" stroke-width="34"/>
+            <g class="runner" stroke="#10303a" stroke-width="26">
+              <g class="leg back">
+                <path d="M440 740L380 850 250 830" stroke-width="54"/>
+                <g transform="translate(222 836) rotate(98)">
+                  <path d="M-46-50h84l84 40a30 30 0 0 1-12 56H-46z" fill="#2f80ff"/>
+                  <path d="M-46 22h166" stroke="#fff" stroke-width="12"/>
+                </g>
+              </g>
+              <g class="leg front">
+                <path d="M640 740l110 60-20 110" stroke-width="54"/>
+                <g transform="translate(732 926)">
+                  <path d="M-46-50h84l84 40a30 30 0 0 1-12 56H-46z" fill="#2f80ff"/>
+                  <path d="M-46 22h166" stroke="#fff" stroke-width="12"/>
+                </g>
+              </g>
+              <g class="arm back">
+                <path d="M330 500l-110 60 20 100" stroke-width="54"/>
+                <circle cx="240" cy="664" r="38" fill="#fff"/>
+              </g>
+              <g class="arm front">
+                <path d="M740 470l110 60 60-100" stroke-width="54"/>
+                <circle cx="912" cy="424" r="38" fill="#fff"/>
+              </g>
+              <g transform="rotate(9 540 430)">
+                <rect x="320" y="76" width="440" height="690" rx="80" fill="#ff3b3b"/>
+                <path d="M690 90a68 68 0 0 1 57 66v530a68 68 0 0 1-57 66z" fill="#d3243b" stroke="none"/>
+                <path d="M320 300h440"/>
+                <g fill="#fff" stroke-width="20">
+                  <rect x="362" y="150" width="44" height="104" rx="22"/>
+                  <rect x="362" y="346" width="44" height="170" rx="22"/>
+                </g>
+                <g fill="#fff">
+                  <circle cx="500" cy="420" r="54"/>
+                  <circle cx="650" cy="420" r="54"/>
+                </g>
+                <g fill="#10303a" stroke="none">
+                  <circle cx="516" cy="424" r="30"/>
+                  <circle cx="666" cy="424" r="30"/>
+                </g>
+                <g fill="#fff" stroke="none">
+                  <circle cx="527" cy="410" r="10"/>
+                  <circle cx="677" cy="410" r="10"/>
+                </g>
+                <!-- style.css shows the face that matches data-mood. -->
+                <g class="worried">
+                  <path d="M436 356l84-38M714 356l-84-38"/>
+                  <path d="M490 600c28-34 56-34 85 0s57 34 85 0"/>
+                  <path d="M640 150c30 44 44 62 44 84a44 44 0 0 1-88 0c0-22 14-40 44-84z" fill="#cfeaf7" stroke-width="16"/>
+                </g>
+                <g class="sad">
+                  <path d="M436 356l84-38M714 356l-84-38"/>
+                  <path d="M490 640c24-80 146-80 170 0"/>
+                  <path d="M470 490c26 38 38 54 38 74a38 38 0 0 1-76 0c0-20 12-36 38-74z" fill="#cfeaf7" stroke-width="16"/>
+                </g>
+                <g class="happy">
+                  <path d="M480 540h190c0 80-40 124-95 124s-95-44-95-124z" fill="#5b0f24"/>
+                  <path d="M516 628c30-34 88-34 118 0-34 34-84 34-118 0z" fill="#ff7a7a" stroke="none"/>
+                </g>
+              </g>
+            </g>
+          </g>
+        </svg>
+        <img src="/static/img/wordmark.svg" alt="Fridge Go" width="1109" height="800">
+      </h1>
+      <p id="mood" hidden></p>
+    </header>
 
     <div id="fridge-screen" class="screen">
       <button id="scan" class="primary" type="button">Scan a product</button>
@@ -26,6 +98,19 @@
         <p>Point the camera at the barcode</p>
         <button id="close" class="secondary" type="button">Close the camera</button>
       </section>
+
+      <div class="ways">
+        <button id="type-barcode" class="secondary small-button" type="button" aria-expanded="false" aria-controls="manual">Type the barcode</button>
+        <button id="add-by-hand" class="secondary small-button" type="button">Add by hand</button>
+      </div>
+
+      <form id="manual" class="card" hidden>
+        <label for="barcode-input">Barcode</label>
+        <div class="row">
+          <input id="barcode-input" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Usually 13 digits">
+          <button class="secondary" type="submit">Search</button>
+        </div>
+      </form>
 
       <p id="message" role="status"></p>
 
@@ -52,30 +137,26 @@
         </form>
       </article>
 
-      <form id="manual" class="card">
-        <label for="barcode-input">Or type the barcode</label>
-        <input id="barcode-input" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Usually 13 digits">
-        <div class="manual-buttons">
-          <button id="add-by-hand" class="secondary small-button" type="button">Add without a barcode</button>
-          <button class="primary-small small-button" type="submit">Search</button>
-        </div>
-      </form>
-
-      <section id="fridge" class="card" aria-labelledby="fridge-title" hidden>
+      <section id="fridge" class="card" aria-labelledby="fridge-title">
         <h2 id="fridge-title">In your fridge</h2>
+        <p id="fridge-empty">It is empty! Scan a product, and you will see here what expires first.</p>
         <ul id="items" class="items"></ul>
-        <p class="small">Saved only in this browser, on this device.</p>
+        <p id="fridge-note" class="small">Saved only in this browser, on this device.</p>
       </section>
       <template id="item-template">
         <li>
           <div>
             <p class="item-name"></p>
+            <p class="item-expiry"></p>
             <p class="item-details small"></p>
-            <p class="item-expiry small"></p>
           </div>
           <div class="item-buttons">
-            <button class="edit secondary small-button" type="button">Edit</button>
-            <button class="remove secondary small-button" type="button">Remove</button>
+            <button class="edit secondary icon-button" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>
+            </button>
+            <button class="remove secondary icon-button" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
+            </button>
           </div>
         </li>
       </template>
@@ -92,8 +173,8 @@
         <li>
           <div>
             <p class="item-name"></p>
+            <p class="item-expiry"></p>
             <p class="item-details small"></p>
-            <p class="item-expiry small"></p>
           </div>
           <div class="item-buttons">
             <button class="update secondary small-button" type="button">Update it</button>
@@ -149,6 +230,12 @@
 
     <footer>Product data: <a href="https://world.openfoodfacts.org">Open Food Facts</a>, ODbL license</footer>
   </main>
+  <div id="toast" role="status">
+    <div id="toast-box" hidden>
+      <span id="toast-text"></span>
+      <button id="undo" class="small-button" type="button">Undo</button>
+    </div>
+  </div>
   <nav aria-label="Screens">
     <a href="#fridge">Fridge</a>
     <a href="#history">History</a>

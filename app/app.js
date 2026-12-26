@@ -10,11 +10,13 @@ import {
   addItem,
   dateInDays,
   describeExpiry,
+  describeFridge,
   findCorrection,
   findItems,
   loadItems,
   removeCorrection,
   removeItem,
+  restoreItems,
   saveCorrection,
   updateItem,
 } from "./fridge.js";
@@ -33,16 +35,53 @@ const READER_OPTIONS = {
   maxNumberOfSymbols: 1,
 };
 const FRAME_DELAY_MS = 120; // time between one read and the next
+const TOAST_MS = 6000; // how long the notice at the bottom, with Undo, stays
 
 let cameraStream = null; // the running video stream, or null
 let scanId = 0; // changes on every open or close: stops older scans
 let searchId = 0; // changes on every search: drops answers that arrive late
 let foundProduct = null; // the product as Open Food Facts describes it
 let shownProduct = null; // the same with the user's corrections, ready to be added to the list
+let toastTimer = null; // closes the notice at the bottom
+let removedItems = []; // what Undo puts back: all the products removed while the notice is open
 let editor = null; // what the editor is open on: { mode: "screen" | "item" | "new", product }
 
 function showMessage(text) {
   $("message").textContent = text;
+}
+
+/** Make the mascot move: "running", "cheering" or "" to stop. style.css has the movements. */
+function moveMascot(action) {
+  delete $("mascot").dataset.action;
+  $("mascot").getBoundingClientRect(); // without this, the same movement would not start again
+  if (action) $("mascot").dataset.action = action;
+}
+
+/** Show a notice at the bottom for a few seconds. With `undo`, it has a button that calls it. */
+function showToast(text, undo = null) {
+  $("toast-text").textContent = text;
+  $("undo").hidden = !undo;
+  $("undo").onclick = undo;
+  if (!undo) removedItems = [];
+  $("toast-box").hidden = false;
+  startToastTimer();
+}
+
+function startToastTimer() {
+  clearTimeout(toastTimer);
+  if (!$("toast-box").hidden) toastTimer = setTimeout(hideToast, TOAST_MS);
+}
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  $("toast-box").hidden = true;
+  removedItems = [];
+}
+
+/** Open or close the field to type a barcode. */
+function showManual(isOpen) {
+  $("manual").hidden = !isOpen;
+  $("type-barcode").setAttribute("aria-expanded", isOpen);
 }
 
 // ---------- 1. Camera ----------
@@ -53,6 +92,7 @@ async function openCamera() {
   showMessage("");
   if (!navigator.mediaDevices?.getUserMedia) {
     showMessage("The camera only works over https (or on localhost).");
+    showManual(true);
     return;
   }
   $("scan").hidden = true;
@@ -74,6 +114,7 @@ async function openCamera() {
   } catch (error) {
     if (currentScan !== scanId) return;
     closeCamera();
+    showManual(true);
     showMessage(
       error.name === "NotAllowedError"
         ? "Camera access is blocked. You can allow it in your browser settings."
@@ -125,6 +166,7 @@ async function checkFridge(barcode) {
   }
   addToHistory(barcode, { result: "found", name: items[0].name });
   searchId++; // drop the answer of an earlier search
+  moveMascot("");
   $("product").hidden = true;
   showMessage("");
   $("duplicate-items").replaceChildren(...items.map(createDuplicateRow));
@@ -151,6 +193,7 @@ async function searchProduct(barcode) {
   const currentSearch = ++searchId;
   $("product").hidden = true;
   showMessage("Looking for the product…");
+  moveMascot("running");
   try {
     const response = await fetch(`/api/products/${encodeURIComponent(barcode)}`);
     const data = await response.json();
@@ -158,6 +201,7 @@ async function searchProduct(barcode) {
     else if (response.status === 404) addToHistory(barcode, { result: "missing" });
     else if (response.status !== 400) addToHistory(barcode);
     if (currentSearch !== searchId) return;
+    moveMascot("");
     if (response.ok) {
       showProduct(data);
     } else {
@@ -166,6 +210,7 @@ async function searchProduct(barcode) {
     }
   } catch {
     if (currentSearch !== searchId) return;
+    moveMascot("");
     const problem = "Cannot connect. Check your connection and try again.";
     showMessage(problem);
     offerToAdd(barcode, problem);
@@ -181,6 +226,7 @@ function offerToAdd(barcode, problem) {
   }
   // Do not interrupt the user if they are doing something else by now.
   if ($("fridge-screen").hidden || document.querySelector("dialog[open]")) return;
+  showManual(true);
   $("barcode-input").value = barcode; // still there if they cancel
   const notice = `${problem} You can also add the product yourself (barcode ${barcode}).`;
   openEditor("new", product, notice);
@@ -190,6 +236,7 @@ function offerToAdd(barcode, problem) {
 
 function showProduct(product) {
   showMessage("");
+  showManual(false);
   foundProduct = product;
   $("add").reset();
   showCorrectedProduct();
@@ -211,10 +258,20 @@ function showCorrectedProduct() {
 
 // ---------- 4. Food list ----------
 
-function showItems() {
+/** Show the list. The product with `newId`, if any, comes in with a small jump. */
+function showItems(newId = null) {
   const items = loadItems();
-  $("fridge").hidden = items.length === 0;
+  $("fridge-empty").hidden = items.length > 0;
+  $("fridge-note").hidden = items.length === 0;
+  $("header").classList.toggle("compact", items.length > 0);
+  const { mood, text } = describeFridge(items);
+  $("mascot").dataset.mood = mood;
+  $("mood").textContent = text;
+  $("mood").hidden = items.length === 0;
   $("items").replaceChildren(...items.map(createRow));
+  const newRow = $("items").children[items.findIndex((item) => item.id === newId)];
+  newRow?.classList.add("entering");
+  newRow?.scrollIntoView({ block: "nearest" });
 }
 
 /** Copy a row template and write the product in it. */
@@ -224,10 +281,11 @@ function fillRow(templateId, item) {
   const name = item.name ?? "Unnamed product";
   row.classList.add(status);
   row.querySelector(".item-name").textContent = name;
-  row.querySelector(".item-details").textContent = [item.brand, item.quantity]
+  row.querySelector(".item-expiry").textContent = text;
+  row.querySelector(".item-details").textContent = [formatDate(item.expiry), item.brand, item.quantity]
     .filter(Boolean)
-    .join(", ");
-  row.querySelector(".item-expiry").textContent = `${text} (${formatDate(item.expiry)})`;
+    .map((part) => part.replaceAll(" ", "\u00a0")) // go to a new line between parts, not inside
+    .join(" · ");
   return { row, name };
 }
 
@@ -238,12 +296,52 @@ function createRow(item) {
   editButton.addEventListener("click", () => openEditor("item", item));
   const removeButton = row.querySelector(".remove");
   removeButton.setAttribute("aria-label", `Remove ${name}`);
-  removeButton.addEventListener("click", () => {
-    removeItem(item.id);
-    showItems();
-    showMessage(`${name} removed.`);
-  });
+  removeButton.addEventListener("click", () => removeRow(item, row, name));
   return row;
+}
+
+async function removeRow(item, row, name) {
+  const position = [...$("items").children].indexOf(row);
+  removeItem(item.id);
+  showMessage("");
+  removedItems.push(item);
+  const count = removedItems.length;
+  showToast(count === 1 ? `${name} removed.` : `${count} products removed.`, undoRemove);
+  await shrink(row);
+  showItems();
+  // The button that was pressed is gone: keyboard users go on from the next row.
+  if (document.activeElement !== document.body) return;
+  const rows = $("items").children;
+  const next = rows[Math.min(position, rows.length - 1)]?.querySelector(".remove") ?? $("scan");
+  next.focus({ preventScroll: true });
+}
+
+/** Close a row little by little, or do nothing if the user prefers less movement. */
+async function shrink(row) {
+  row.inert = true; // no second press in the meantime
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  row.style.overflow = "hidden";
+  row.style.minHeight = "0";
+  const start = { height: `${row.offsetHeight}px`, opacity: 1, transform: "none" };
+  const end = { height: "0", paddingBlock: "0", marginBottom: "-10px", opacity: 0, transform: "scale(0.8)" };
+  await row.animate([start, end], { duration: 200, easing: "ease-in" }).finished;
+}
+
+function undoRemove() {
+  const items = removedItems;
+  try {
+    restoreItems(items);
+  } catch {
+    hideToast();
+    showMessage("This browser cannot save the product. Check that private browsing is off.");
+    return;
+  }
+  const { id, name } = items.at(-1);
+  showItems(id);
+  // The Undo button is about to go: keyboard users go on from the product that is back.
+  $("items").querySelector(".entering .remove")?.focus({ preventScroll: true });
+  const what = items.length === 1 ? `${name ?? "Product"} is` : `${items.length} products are`;
+  showToast(`${what} back in your fridge.`);
 }
 
 function formatDate(date) {
@@ -258,29 +356,34 @@ function formatDate(date) {
 /** Go back to the barcode field, with the number still there to correct it. */
 function closeProduct() {
   $("product").hidden = true;
+  showManual(true);
   $("barcode-input").value = shownProduct.barcode;
   $("barcode-input").focus();
 }
 
 function addShownProduct(event) {
   event.preventDefault();
+  let id;
   try {
-    addItem(shownProduct, $("expiry").value);
+    id = addItem(shownProduct, $("expiry").value);
   } catch {
     showMessage("This browser cannot save the product. Check that private browsing is off.");
     return;
   }
   $("product").hidden = true;
-  showAdded(shownProduct.name);
+  showAdded(shownProduct.name, id);
 }
 
 /** The product is in the list: show it, and get ready for the next one. */
-function showAdded(name) {
+function showAdded(name, id) {
   // Ask the browser not to clear the list when it runs out of space.
   navigator.storage?.persist?.().catch(() => {});
   $("barcode-input").value = "";
-  showItems();
-  showMessage(`${name ?? "Product"} added to your fridge.`);
+  showManual(false);
+  showItems(id);
+  moveMascot("cheering");
+  showMessage("");
+  showToast(`${name ?? "Product"} added to your fridge.`);
 }
 
 // ---------- 5. Corrections and products added by hand ----------
@@ -328,14 +431,15 @@ function saveEdit(event) {
   const isCorrected = Object.keys(correction).some(
     (key) => correction[key] !== (product[key] ?? null)
   );
+  let id;
   const isSaved = applyEdit(() => {
     if (product.barcode && isCorrected) saveCorrection(product.barcode, correction);
     if (mode === "item") updateItem(product.id, { ...correction, expiry });
-    if (mode === "new") addItem({ ...product, ...correction }, expiry);
+    if (mode === "new") id = addItem({ ...product, ...correction }, expiry);
   });
   if (isSaved && mode === "new") {
     if (product.barcode) addToHistory(product.barcode);
-    showAdded(correction.name);
+    showAdded(correction.name, id);
   }
 }
 
@@ -409,6 +513,10 @@ $("close").addEventListener("click", closeCamera);
 $("photo").addEventListener("error", () => {
   $("photo").hidden = true;
 });
+$("type-barcode").addEventListener("click", () => {
+  showManual($("manual").hidden);
+  if (!$("manual").hidden) $("barcode-input").focus();
+});
 $("manual").addEventListener("submit", (event) => {
   event.preventDefault();
   closeCamera();
@@ -442,6 +550,9 @@ for (const shortcuts of document.querySelectorAll(".shortcuts")) {
 $("add-by-hand").addEventListener("click", () => {
   openEditor("new", { barcode: null, name: null, brand: null, quantity: null, image_url: null });
 });
+// Do not close the notice while a keyboard user is on Undo.
+$("toast-box").addEventListener("focusin", () => clearTimeout(toastTimer));
+$("toast-box").addEventListener("focusout", startToastTimer);
 document.addEventListener("visibilitychange", () => {
   // Turn the camera off when the user switches to another app.
   if (document.hidden && cameraStream) closeCamera();

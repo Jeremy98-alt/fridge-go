@@ -23,15 +23,21 @@ export function isSameBarcode(a, b) {
   return a.padStart(14, "0") === b.padStart(14, "0");
 }
 
-/** Save a product with its expiry date (YYYY-MM-DD). Throws if the browser cannot save. */
+/** Save a product with its expiry date (YYYY-MM-DD) and return its id. Throws if the browser cannot save. */
 export function addItem(product, expiry) {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   saveItems([...loadItems(), { ...product, id, expiry }]);
+  return id;
 }
 
 /** Change some fields of a saved product. Throws if the browser cannot save. */
 export function updateItem(id, changes) {
   saveItems(loadItems().map((item) => (item.id === id ? { ...item, ...changes } : item)));
+}
+
+/** Put back products that were removed, as they were. Throws if the browser cannot save. */
+export function restoreItems(items) {
+  saveItems([...loadItems(), ...items]);
 }
 
 export function removeItem(id) {
@@ -67,6 +73,17 @@ export function read(key) {
   }
 }
 
+/** Sum up the list in a few words: { mood: "happy" | "worried" | "sad", text }. */
+export function describeFridge(items, now = new Date()) {
+  const count = (status) =>
+    items.filter((item) => describeExpiry(item.expiry, now).status === status).length;
+  const expired = count("expired");
+  const soon = count("soon");
+  if (expired) return { mood: "sad", text: expired === 1 ? "1 product expired" : `${expired} products expired` };
+  if (soon) return { mood: "worried", text: soon === 1 ? "1 product expires soon" : `${soon} products expire soon` };
+  return { mood: "happy", text: "All fresh!" };
+}
+
 /** Return the date this many days from today, as YYYY-MM-DD. */
 export function dateInDays(days, now = new Date()) {
   // The local date, written in UTC only to format it: the day cannot shift.
@@ -84,5 +101,5 @@ export function describeExpiry(expiry, now = new Date()) {
   if (days === -1) return { status: "expired", text: "Expired yesterday" };
   if (days === 0) return { status: "soon", text: "Expires today" };
   if (days === 1) return { status: "soon", text: "Expires tomorrow" };
-  return { status: days <= SOON_DAYS ? "soon" : "fresh", text: `Expires in ${days} days` };
+  return { status: days <= SOON_DAYS ? "soon" : "fresh", text: `${days} days left` };
 }
