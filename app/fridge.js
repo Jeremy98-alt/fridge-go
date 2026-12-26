@@ -1,16 +1,12 @@
-// The food list, saved in this browser. Nothing here is sent to the server.
+// The food list and the corrections, saved in this browser. Nothing here is sent to the server.
 
 const STORAGE_KEY = "fridgego.items";
+const CORRECTIONS_KEY = "fridgego.corrections"; // { barcode: { name, brand, quantity } }
 const SOON_DAYS = 5; // from this many days left, a product is about to expire
 
 /** Return the saved products, the first to expire at the top. */
 export function loadItems() {
-  let items;
-  try {
-    items = JSON.parse(localStorage.getItem(STORAGE_KEY));
-  } catch {
-    items = null;
-  }
+  const items = read(STORAGE_KEY);
   if (!Array.isArray(items)) return [];
   // Dates are written as YYYY-MM-DD, so alphabetical order is date order.
   return items.sort((a, b) => a.expiry.localeCompare(b.expiry));
@@ -22,12 +18,42 @@ export function addItem(product, expiry) {
   saveItems([...loadItems(), { ...product, id, expiry }]);
 }
 
+/** Change some fields of a saved product. Throws if the browser cannot save. */
+export function updateItem(id, changes) {
+  saveItems(loadItems().map((item) => (item.id === id ? { ...item, ...changes } : item)));
+}
+
 export function removeItem(id) {
   saveItems(loadItems().filter((item) => item.id !== id));
 }
 
 function saveItems(items) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+}
+
+/** Return the user's correction for this barcode, or null. */
+export function findCorrection(barcode) {
+  return read(CORRECTIONS_KEY)?.[barcode] ?? null;
+}
+
+/** Remember a correction { name, brand, quantity } for the next time. Throws if it cannot save. */
+export function saveCorrection(barcode, correction) {
+  const corrections = { ...read(CORRECTIONS_KEY), [barcode]: correction };
+  localStorage.setItem(CORRECTIONS_KEY, JSON.stringify(corrections));
+}
+
+export function removeCorrection(barcode) {
+  const { [barcode]: _removed, ...others } = read(CORRECTIONS_KEY) ?? {};
+  localStorage.setItem(CORRECTIONS_KEY, JSON.stringify(others));
+}
+
+/** Read saved data, or null if there is none or it is damaged. */
+function read(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    return null;
+  }
 }
 
 /** Return the date this many days from today, as YYYY-MM-DD. */
