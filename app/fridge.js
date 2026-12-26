@@ -12,6 +12,13 @@ export function loadItems() {
   return items.sort((a, b) => a.expiry.localeCompare(b.expiry));
 }
 
+/** Return the saved products with this barcode, the first to expire at the top. */
+export function findItems(barcode) {
+  // The same code can have leading zeros or not: 12 digits as UPC-A, 13 as EAN-13.
+  const fullCode = barcode.padStart(14, "0");
+  return loadItems().filter((item) => item.barcode.padStart(14, "0") === fullCode);
+}
+
 /** Save a product with its expiry date (YYYY-MM-DD). Throws if the browser cannot save. */
 export function addItem(product, expiry) {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
