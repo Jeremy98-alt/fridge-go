@@ -1,13 +1,13 @@
 # Fridge Go
 
-Web app that will track the food in your fridge and warn you before it expires.
-Current state: scan a product, add its expiry date, see it in a list sorted by expiry. The list is saved in the browser (`localStorage`). No alerts, accounts or database yet.
+Web app that tracks the food in your fridge and shows what expires first.
+Current state: scan a product, add its expiry date, see it in a list sorted by expiry. The list is saved in the browser (`localStorage`). No alerts, accounts or database yet. It is live at https://fridge-go.vercel.app. Planned work is in the GitHub issues.
 
 ## Commands
 
 ```bash
 uv sync                                       # install dependencies
-uv run uvicorn src.main:app --reload     # run at http://localhost:8000
+uv run uvicorn src.main:app --reload          # run at http://localhost:8000
 uv run pytest                                 # all tests
 uv run pytest tests/test_barcode.py           # one file
 uv run ruff check                             # lint
@@ -28,7 +28,8 @@ When a change alters what a folder does, update its file in `docs/`.
 ## Conventions
 
 - App text, code and documentation are in English. Product names are in Italian when available.
-- Branches for features are named `feat/<task-name>`, for example `feat/barcode-scanning`.
+- Branches start from `main` and are named `feat/<task-name>` for features, `fix/<task-name>` for fixes and `docs/<task-name>` for documentation.
+- When a pull request completes an issue, write `Closes #<number>` in its Problem section.
 - Every pull request follows `.github/pull_request_template.md`, with all its sections: Problem, Intent, How I proved it, Tests, Eventual Notes. `gh pr create --body` skips the template, so fill it in by hand. Only claim what was actually run.
 - Assign every pull request to `Jeremy98-alt`: `gh pr create --assignee Jeremy98-alt`. GitHub pull request templates cannot set assignees.
 - Pull requests go into `main` with squash and merge (`gh pr merge --squash`), so the pull request title becomes the commit title on `main`. Merge only when asked.
