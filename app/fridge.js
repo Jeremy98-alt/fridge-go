@@ -72,6 +72,17 @@ export function read(key) {
   }
 }
 
+/** Sum up the list in a few words: { mood: "happy" | "worried" | "sad", text }. */
+export function describeFridge(items, now = new Date()) {
+  const count = (status) =>
+    items.filter((item) => describeExpiry(item.expiry, now).status === status).length;
+  const expired = count("expired");
+  const soon = count("soon");
+  if (expired) return { mood: "sad", text: expired === 1 ? "1 product expired" : `${expired} products expired` };
+  if (soon) return { mood: "worried", text: soon === 1 ? "1 product expires soon" : `${soon} products expire soon` };
+  return { mood: "happy", text: "All fresh!" };
+}
+
 /** Return the date this many days from today, as YYYY-MM-DD. */
 export function dateInDays(days, now = new Date()) {
   // The local date, written in UTC only to format it: the day cannot shift.

@@ -10,6 +10,7 @@ import {
   addItem,
   dateInDays,
   describeExpiry,
+  describeFridge,
   findCorrection,
   findItems,
   loadItems,
@@ -251,6 +252,10 @@ function showItems() {
   $("fridge-empty").hidden = items.length > 0;
   $("fridge-note").hidden = items.length === 0;
   $("header").classList.toggle("compact", items.length > 0);
+  const { mood, text } = describeFridge(items);
+  $("mascot").dataset.mood = mood;
+  $("mood").textContent = text;
+  $("mood").hidden = items.length === 0;
   $("items").replaceChildren(...items.map(createRow));
 }
 

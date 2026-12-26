@@ -17,7 +17,7 @@
     <header id="header" class="compact">
       <h1>
         <!-- The same drawing as img/logo.svg, here so that style.css can change its parts. -->
-        <svg id="mascot" viewBox="80 20 940 1000" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg id="mascot" data-mood="happy" viewBox="80 20 940 1000" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <g transform="translate(40 0)">
             <path class="speed" d="M70 330h150M40 470h190M90 610h130" stroke="#fff" stroke-width="34"/>
             <g class="runner" stroke="#10303a" stroke-width="26">
@@ -63,6 +63,17 @@
                   <circle cx="527" cy="410" r="10"/>
                   <circle cx="677" cy="410" r="10"/>
                 </g>
+                <!-- style.css shows the face that matches data-mood. -->
+                <g class="worried">
+                  <path d="M436 356l84-38M714 356l-84-38"/>
+                  <path d="M490 600c28-34 56-34 85 0s57 34 85 0"/>
+                  <path d="M640 150c30 44 44 62 44 84a44 44 0 0 1-88 0c0-22 14-40 44-84z" fill="#cfeaf7" stroke-width="16"/>
+                </g>
+                <g class="sad">
+                  <path d="M436 356l84-38M714 356l-84-38"/>
+                  <path d="M490 640c24-80 146-80 170 0"/>
+                  <path d="M470 490c26 38 38 54 38 74a38 38 0 0 1-76 0c0-20 12-36 38-74z" fill="#cfeaf7" stroke-width="16"/>
+                </g>
                 <g class="happy">
                   <path d="M480 540h190c0 80-40 124-95 124s-95-44-95-124z" fill="#5b0f24"/>
                   <path d="M516 628c30-34 88-34 118 0-34 34-84 34-118 0z" fill="#ff7a7a" stroke="none"/>
@@ -73,6 +84,7 @@
         </svg>
         <img src="/static/img/wordmark.svg" alt="Fridge Go" width="1109" height="800">
       </h1>
+      <p id="mood" hidden></p>
     </header>
 
     <div id="fridge-screen" class="screen">

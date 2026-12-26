@@ -58,6 +58,43 @@ h1 img { display: block; width: 50%; height: auto; }
 .compact #mascot { width: auto; height: 80px; }
 .compact h1 img { width: auto; height: 72px; }
 
+.happy, .worried, .sad { display: none; }
+[data-mood="happy"] .happy, [data-mood="worried"] .worried, [data-mood="sad"] .sad { display: inline; }
+#header { display: flex; align-items: center; gap: 18px; }
+#header h1 { flex: 1; }
+#header.compact h1 { flex: none; }
+/* What the mascot says, in a balloon with its tail towards it. */
+#mood {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 3px solid var(--dark);
+  border-radius: 14px;
+  background: var(--white);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+#mood::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 7px);
+  left: -9px;
+  width: 11px;
+  height: 11px;
+  border: solid var(--dark);
+  border-width: 0 0 3px 3px;
+  background: var(--white);
+  transform: rotate(45deg);
+}
+/* On very narrow screens, leave more room for the balloon. */
+@media (max-width: 350px) {
+  .compact #mascot { height: 62px; }
+  .compact h1 img { height: 52px; }
+}
+
 .primary {
   min-height: 72px;
   background: var(--red);
