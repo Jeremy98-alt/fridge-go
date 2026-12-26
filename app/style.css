@@ -104,7 +104,8 @@ dialog::backdrop { background: rgb(16 48 58 / 60%); }
 #edit label { margin: 0; }
 #edit input { display: block; width: 100%; margin-top: 4px; }
 #edit-error { color: var(--red); font-weight: 600; }
-#edit-error:empty { display: none; }
+#edit-error:empty, #edit-notice:empty { display: none; }
+#add-by-hand { margin-top: 12px; }
 .primary-small { background: var(--red); color: var(--white); }
 /* A box inside the product card: same shape, but lighter and thinner. */
 #add { flex-basis: 100%; min-width: 0; padding: 14px; background: var(--pale); border: 3px solid var(--dark); border-radius: 16px; }
@@ -112,8 +113,8 @@ dialog::backdrop { background: rgb(16 48 58 / 60%); }
 #add .row { flex-wrap: wrap; }
 #add input { flex: 99 1 150px; background: var(--white); }
 #add .row button { flex: 1 0 auto; background: var(--red); color: var(--white); }
-#shortcuts { display: flex; gap: 8px; margin-top: 10px; }
-#shortcuts button { flex: 1; min-height: 44px; padding: 0 4px; border-width: 3px; border-radius: 14px; font-size: 16px; }
+.shortcuts { display: flex; gap: 8px; margin-top: 10px; }
+.shortcuts button { flex: 1; min-height: 44px; padding: 0 4px; border-width: 3px; border-radius: 14px; font-size: 16px; }
 
 #fridge { background: var(--ice); }
 .items { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
