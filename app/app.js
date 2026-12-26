@@ -174,6 +174,13 @@ function formatDate(date) {
   });
 }
 
+/** Go back to the barcode field, with the number still there to correct it. */
+function closeProduct() {
+  $("product").hidden = true;
+  $("barcode-input").value = shownProduct.barcode;
+  $("barcode-input").focus();
+}
+
 function addShownProduct(event) {
   event.preventDefault();
   try {
@@ -185,6 +192,7 @@ function addShownProduct(event) {
   // Ask the browser not to clear the list when it runs out of space.
   navigator.storage?.persist?.().catch(() => {});
   $("product").hidden = true;
+  $("barcode-input").value = "";
   showItems();
   showMessage(`${shownProduct.name ?? "Product"} added to your fridge.`);
 }
@@ -203,6 +211,7 @@ $("manual").addEventListener("submit", (event) => {
   if (barcode) searchProduct(barcode);
   else showMessage("Type the barcode first.");
 });
+$("close-product").addEventListener("click", closeProduct);
 $("add").addEventListener("submit", addShownProduct);
 // The shortcuts only fill in the date: the user can still change it before adding.
 $("shortcuts").addEventListener("click", (event) => {
