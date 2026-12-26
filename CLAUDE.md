@@ -1,7 +1,7 @@
 # Fridge Go
 
 Web app that will track the food in your fridge and warn you before it expires.
-Current state: scanning prototype. It reads a barcode and shows the product. No expiry dates, accounts or database yet.
+Current state: scan a product, add its expiry date, see it in a list sorted by expiry. The list is saved in the browser (`localStorage`). No alerts, accounts or database yet.
 
 ## Commands
 
@@ -43,4 +43,5 @@ When a change alters what a folder does, update its file in `docs/`.
 - Files in `app/` are served under `/static/`, so link to `/static/style.css`, not `/app/style.css`.
 - The camera needs `https` or `localhost`. It does not work from a phone over plain `http`.
 - Open Food Facts allows 15 product lookups per minute per IP, shared by all users of the deployed app. There is no cache.
+- The food list is in `localStorage`, under `fridgego.items`. Users have real data there: a change to its format must still read the old one.
 - `app/vendor/` is third-party code (zxing-wasm). Do not edit it by hand.

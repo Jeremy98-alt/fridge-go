@@ -6,6 +6,8 @@
 
 :root {
   --yellow: #ffc91f;
+  --pale: #fff3c4;
+  --ice: #cfeaf7;
   --red: #d3243b;
   --dark: #10303a;
   --white: #ffffff;
@@ -72,10 +74,38 @@ video { width: 100%; height: 100%; object-fit: cover; display: block; }
 #message:empty { display: none; }
 
 .card { background: var(--white); border: 4px solid var(--dark); border-radius: 24px; padding: 18px; }
-#product { display: flex; gap: 16px; align-items: center; }
-#product > div { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+#product { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+#product > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 #photo { width: 110px; height: 140px; object-fit: contain; flex-shrink: 0; }
 .small { font-size: 15px; }
+/* A box inside the product card: same shape, but lighter and thinner. */
+#add { flex-basis: 100%; min-width: 0; padding: 14px; background: var(--pale); border: 3px solid var(--dark); border-radius: 16px; }
+/* On very narrow screens the button goes below the date. */
+#add .row { flex-wrap: wrap; }
+#add input { flex: 99 1 150px; background: var(--white); }
+#add .row button { flex: 1 0 auto; background: var(--red); color: var(--white); }
+#shortcuts { display: flex; gap: 8px; margin-top: 10px; }
+#shortcuts button { flex: 1; min-height: 44px; padding: 0 4px; border-width: 3px; border-radius: 14px; font-size: 16px; }
+
+#fridge { background: var(--ice); }
+#items { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+#items li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--white);
+  border: 3px solid var(--dark);
+  border-radius: 14px;
+}
+#items li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#items button { padding: 0 12px; font-size: 16px; background: var(--red); color: var(--white); }
+#items .soon { background: var(--yellow); }
+#items .expired { background: var(--red); color: var(--white); }
+/* Red on red would disappear. */
+#items .expired button { background: var(--white); color: var(--dark); }
+.item-name, .item-expiry { font-weight: 600; }
+.item-details:empty { display: none; }
 
 label { display: block; font-weight: 600; margin-bottom: 8px; }
 .row { display: flex; gap: 10px; }

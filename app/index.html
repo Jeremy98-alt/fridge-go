@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fridge Go</title>
-  <meta name="description" content="Scan a product and see what it is.">
+  <meta name="description" content="Know what is in your fridge before it expires.">
   <meta name="theme-color" content="#ffc91f">
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/img/icon.svg" type="image/svg+xml">
@@ -35,6 +35,18 @@
         <p id="details"></p>
         <p id="barcode" class="small"></p>
       </div>
+      <form id="add">
+        <label for="expiry">Expiry date</label>
+        <div class="row">
+          <input id="expiry" type="date" max="9999-12-31" required>
+          <button class="secondary" type="submit">Add</button>
+        </div>
+        <div id="shortcuts" role="group" aria-label="Days from today">
+          <button class="secondary" type="button" data-days="3">+3 days</button>
+          <button class="secondary" type="button" data-days="5">+5 days</button>
+          <button class="secondary" type="button" data-days="10">+10 days</button>
+        </div>
+      </form>
     </article>
 
     <form id="manual" class="card">
@@ -45,9 +57,25 @@
       </div>
     </form>
 
+    <section id="fridge" class="card" aria-labelledby="fridge-title" hidden>
+      <h2 id="fridge-title">In your fridge</h2>
+      <ul id="items"></ul>
+      <p class="small">Saved only in this browser, on this device.</p>
+    </section>
+    <template id="item-template">
+      <li>
+        <div>
+          <p class="item-name"></p>
+          <p class="item-details small"></p>
+          <p class="item-expiry small"></p>
+        </div>
+        <button class="secondary" type="button">Remove</button>
+      </li>
+    </template>
+
     <footer>Product data: <a href="https://world.openfoodfacts.org">Open Food Facts</a>, ODbL license</footer>
   </main>
   <script src="/static/vendor/zxing-reader.js"></script>
-  <script src="/static/app.js"></script>
+  <script type="module" src="/static/app.js"></script>
 </body>
 </html>

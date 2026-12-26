@@ -1,7 +1,10 @@
-// The only JavaScript in the app. It does three things:
+// What happens on the page. It does four things:
 //   1. turns the camera on and looks for a barcode in each frame;
 //   2. asks our Python back end for the product (/api/products/...);
-//   3. shows the result on the page.
+//   3. shows the result on the page;
+//   4. adds the product to the food list, which fridge.js saves in the browser.
+
+import { addItem, dateInDays, describeExpiry, loadItems, removeItem } from "./fridge.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -20,6 +23,7 @@ const FRAME_DELAY_MS = 120; // time between one read and the next
 let cameraStream = null; // the running video stream, or null
 let scanId = 0; // changes on every open or close: stops older scans
 let searchId = 0; // changes on every search: drops answers that arrive late
+let shownProduct = null; // the product on screen, ready to be added to the list
 
 function showMessage(text) {
   $("message").textContent = text;
@@ -120,6 +124,8 @@ async function searchProduct(barcode) {
 
 function showProduct(product) {
   showMessage("");
+  shownProduct = product;
+  $("add").reset();
   // Always textContent, never innerHTML: these texts are written by strangers.
   $("name").textContent = product.name ?? "Unnamed product";
   $("details").textContent = [product.brand, product.quantity].filter(Boolean).join(", ");
@@ -129,6 +135,58 @@ function showProduct(product) {
   else $("photo").removeAttribute("src");
   $("product").hidden = false;
   $("name").focus();
+}
+
+// ---------- 4. Food list ----------
+
+function showItems() {
+  const items = loadItems();
+  $("fridge").hidden = items.length === 0;
+  $("items").replaceChildren(...items.map(createRow));
+}
+
+function createRow(item) {
+  const { status, text } = describeExpiry(item.expiry);
+  const row = $("item-template").content.firstElementChild.cloneNode(true);
+  const name = item.name ?? "Unnamed product";
+  row.classList.add(status);
+  row.querySelector(".item-name").textContent = name;
+  row.querySelector(".item-details").textContent = [item.brand, item.quantity]
+    .filter(Boolean)
+    .join(", ");
+  row.querySelector(".item-expiry").textContent = `${text} (${formatDate(item.expiry)})`;
+  const button = row.querySelector("button");
+  button.setAttribute("aria-label", `Remove ${name}`);
+  button.addEventListener("click", () => {
+    removeItem(item.id);
+    showItems();
+    showMessage(`${name} removed.`);
+  });
+  return row;
+}
+
+function formatDate(date) {
+  // Noon, so that the time zone never moves it to another day.
+  return new Date(`${date}T12:00`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function addShownProduct(event) {
+  event.preventDefault();
+  try {
+    addItem(shownProduct, $("expiry").value);
+  } catch {
+    showMessage("This browser cannot save the product. Check that private browsing is off.");
+    return;
+  }
+  // Ask the browser not to clear the list when it runs out of space.
+  navigator.storage?.persist?.().catch(() => {});
+  $("product").hidden = true;
+  showItems();
+  showMessage(`${shownProduct.name ?? "Product"} added to your fridge.`);
 }
 
 // ---------- Controls ----------
@@ -145,7 +203,17 @@ $("manual").addEventListener("submit", (event) => {
   if (barcode) searchProduct(barcode);
   else showMessage("Type the barcode first.");
 });
-// Turn the camera off when the user switches to another app.
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden && cameraStream) closeCamera();
+$("add").addEventListener("submit", addShownProduct);
+// The shortcuts only fill in the date: the user can still change it before adding.
+$("shortcuts").addEventListener("click", (event) => {
+  const { days } = event.target.dataset;
+  if (days) $("expiry").value = dateInDays(Number(days));
 });
+document.addEventListener("visibilitychange", () => {
+  // Turn the camera off when the user switches to another app.
+  if (document.hidden && cameraStream) closeCamera();
+  // Update the days left when they come back, maybe the day after.
+  if (!document.hidden) showItems();
+});
+
+showItems();

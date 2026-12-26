@@ -2,7 +2,7 @@
 
 Know what is in your fridge before it expires. A web app that keeps track of your food and warns you before it goes bad.
 
-**Current status:** scanning prototype. The app reads a barcode and shows the product. Expiry dates, accounts and the database come next.
+**Current status:** early version. Scan a product, add its expiry date, and find it in a list with the first to expire at the top. The list is saved only in your browser. Alerts, accounts and the database come later.
 
 ## Run it on a Mac
 
@@ -55,7 +55,8 @@ src/                     Back end, in Python
 app/                     Front end, sent to the browser as it is
 ├── index.html           The page
 ├── style.css            Colors and layout
-├── app.js               Camera, barcode reading, result
+├── app.js               Camera, barcode reading, result, food list on the page
+├── fridge.js            Saves the food list in the browser, counts the days left
 ├── fonts/, img/         Typeface, logo and icons
 └── vendor/              ZXing, the library that reads barcodes (zxing-wasm 3.1.9)
 tests/                   Tests, which never use the network
@@ -67,6 +68,8 @@ The app, code and documentation are in English. Product names are shown in Itali
 
 ## Known limits
 
+- The food list lives in one browser on one device. Clearing the browser data deletes it. Safari on iPhone may also delete it after about a week without opening the site: adding the app to the home screen avoids this.
+- Only products found on Open Food Facts can be added.
 - Open Food Facts allows 15 product lookups per minute per IP address. The deployed app makes them from the server, so all users share that limit.
 - Product data is written by volunteers: it can be missing or wrong.
 
