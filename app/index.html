@@ -15,107 +15,135 @@
   <main>
     <h1><img src="/static/img/logo.svg" alt="Fridge Go" width="2210" height="1024"></h1>
 
-    <button id="scan" class="primary" type="button">Scan a product</button>
+    <div id="fridge-screen" class="screen">
+      <button id="scan" class="primary" type="button">Scan a product</button>
 
-    <section id="scanner" hidden aria-label="Camera">
-      <div class="viewfinder">
-        <video id="video" playsinline muted></video>
-        <div class="reticle" aria-hidden="true"></div>
-      </div>
-      <p>Point the camera at the barcode</p>
-      <button id="close" class="secondary" type="button">Close the camera</button>
-    </section>
+      <section id="scanner" hidden aria-label="Camera">
+        <div class="viewfinder">
+          <video id="video" playsinline muted></video>
+          <div class="reticle" aria-hidden="true"></div>
+        </div>
+        <p>Point the camera at the barcode</p>
+        <button id="close" class="secondary" type="button">Close the camera</button>
+      </section>
 
-    <p id="message" role="status"></p>
+      <p id="message" role="status"></p>
 
-    <article id="product" class="card" hidden>
-      <button id="close-product" class="secondary" type="button" aria-label="Close the product">×</button>
-      <img id="photo" alt="" hidden>
-      <div>
-        <h2 id="name" tabindex="-1"></h2>
-        <p id="details"></p>
-        <p id="barcode" class="small"></p>
-        <button id="edit-product" class="secondary small-button" type="button">Edit</button>
-      </div>
-      <form id="add">
-        <label for="expiry">Expiry date</label>
+      <article id="product" class="card" hidden>
+        <button id="close-product" class="secondary" type="button" aria-label="Close the product">×</button>
+        <img id="photo" alt="" hidden>
+        <div>
+          <h2 id="name" tabindex="-1"></h2>
+          <p id="details"></p>
+          <p id="barcode" class="small"></p>
+          <button id="edit-product" class="secondary small-button" type="button">Edit</button>
+        </div>
+        <form id="add">
+          <label for="expiry">Expiry date</label>
+          <div class="row">
+            <input id="expiry" type="date" max="9999-12-31" required>
+            <button class="secondary" type="submit">Add</button>
+          </div>
+          <div id="shortcuts" role="group" aria-label="Days from today">
+            <button class="secondary" type="button" data-days="3">+3 days</button>
+            <button class="secondary" type="button" data-days="5">+5 days</button>
+            <button class="secondary" type="button" data-days="10">+10 days</button>
+          </div>
+        </form>
+      </article>
+
+      <form id="manual" class="card">
+        <label for="barcode-input">Or type the barcode</label>
         <div class="row">
-          <input id="expiry" type="date" max="9999-12-31" required>
-          <button class="secondary" type="submit">Add</button>
-        </div>
-        <div id="shortcuts" role="group" aria-label="Days from today">
-          <button class="secondary" type="button" data-days="3">+3 days</button>
-          <button class="secondary" type="button" data-days="5">+5 days</button>
-          <button class="secondary" type="button" data-days="10">+10 days</button>
+          <input id="barcode-input" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Usually 13 digits">
+          <button class="secondary" type="submit">Search</button>
         </div>
       </form>
-    </article>
 
-    <form id="manual" class="card">
-      <label for="barcode-input">Or type the barcode</label>
-      <div class="row">
-        <input id="barcode-input" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Usually 13 digits">
-        <button class="secondary" type="submit">Search</button>
+      <section id="fridge" class="card" aria-labelledby="fridge-title" hidden>
+        <h2 id="fridge-title">In your fridge</h2>
+        <ul id="items" class="items"></ul>
+        <p class="small">Saved only in this browser, on this device.</p>
+      </section>
+      <template id="item-template">
+        <li>
+          <div>
+            <p class="item-name"></p>
+            <p class="item-details small"></p>
+            <p class="item-expiry small"></p>
+          </div>
+          <div class="item-buttons">
+            <button class="edit secondary small-button" type="button">Edit</button>
+            <button class="remove secondary small-button" type="button">Remove</button>
+          </div>
+        </li>
+      </template>
+
+      <dialog id="duplicates" class="card" aria-labelledby="duplicates-title">
+        <div class="dialog-content">
+          <h2 id="duplicates-title">Already in your fridge</h2>
+          <ul id="duplicate-items" class="items"></ul>
+          <button id="add-another" class="primary-small" type="button">Add another</button>
+          <button id="close-duplicates" class="secondary" type="button">Close</button>
+        </div>
+      </dialog>
+      <template id="duplicate-template">
+        <li>
+          <div>
+            <p class="item-name"></p>
+            <p class="item-details small"></p>
+            <p class="item-expiry small"></p>
+          </div>
+          <div class="item-buttons">
+            <button class="update secondary small-button" type="button">Update it</button>
+          </div>
+        </li>
+      </template>
+
+      <dialog id="editor" class="card" aria-labelledby="editor-title">
+        <form id="edit" class="dialog-content">
+          <h2 id="editor-title">Edit the product</h2>
+          <label>Name <input id="edit-name" maxlength="100" autocomplete="off"></label>
+          <label>Brand <input id="edit-brand" maxlength="100" autocomplete="off"></label>
+          <label>Quantity <input id="edit-quantity" maxlength="50" autocomplete="off"></label>
+          <label id="edit-expiry-label">Expiry date <input id="edit-expiry" type="date" max="9999-12-31" required></label>
+          <p class="small">Changes stay in this browser, also for the next time you scan this product.</p>
+          <p id="edit-error" role="alert"></p>
+          <button class="primary-small" type="submit">Save</button>
+          <button id="edit-reset" class="secondary" type="button">Reset to the original data</button>
+          <button id="edit-cancel" class="secondary" type="button">Cancel</button>
+        </form>
+      </dialog>
+    </div>
+
+    <section id="history-screen" class="screen" aria-labelledby="history-title" hidden>
+      <div class="card">
+        <h2 id="history-title">Barcode history</h2>
+        <p id="history-empty">No barcodes yet. Scan or type one, and it will appear here.</p>
+        <ul id="history-items" class="items"></ul>
+        <button id="clear-history" class="secondary small-button" type="button">Clear the history</button>
+        <p class="small">The last 100 barcodes, saved only in this browser.</p>
       </div>
-    </form>
-
-    <section id="fridge" class="card" aria-labelledby="fridge-title" hidden>
-      <h2 id="fridge-title">In your fridge</h2>
-      <ul id="items" class="items"></ul>
-      <p class="small">Saved only in this browser, on this device.</p>
     </section>
-    <template id="item-template">
+    <template id="history-template">
       <li>
         <div>
           <p class="item-name"></p>
           <p class="item-details small"></p>
-          <p class="item-expiry small"></p>
+          <p class="item-date small"></p>
         </div>
         <div class="item-buttons">
-          <button class="edit secondary small-button" type="button">Edit</button>
-          <button class="remove secondary small-button" type="button">Remove</button>
+          <button class="again secondary small-button" type="button"></button>
         </div>
       </li>
     </template>
-
-    <dialog id="duplicates" class="card" aria-labelledby="duplicates-title">
-      <div class="dialog-content">
-        <h2 id="duplicates-title">Already in your fridge</h2>
-        <ul id="duplicate-items" class="items"></ul>
-        <button id="add-another" class="primary-small" type="button">Add another</button>
-        <button id="close-duplicates" class="secondary" type="button">Close</button>
-      </div>
-    </dialog>
-    <template id="duplicate-template">
-      <li>
-        <div>
-          <p class="item-name"></p>
-          <p class="item-details small"></p>
-          <p class="item-expiry small"></p>
-        </div>
-        <div class="item-buttons">
-          <button class="update secondary small-button" type="button">Update it</button>
-        </div>
-      </li>
-    </template>
-
-    <dialog id="editor" class="card" aria-labelledby="editor-title">
-      <form id="edit" class="dialog-content">
-        <h2 id="editor-title">Edit the product</h2>
-        <label>Name <input id="edit-name" maxlength="100" autocomplete="off"></label>
-        <label>Brand <input id="edit-brand" maxlength="100" autocomplete="off"></label>
-        <label>Quantity <input id="edit-quantity" maxlength="50" autocomplete="off"></label>
-        <label id="edit-expiry-label">Expiry date <input id="edit-expiry" type="date" max="9999-12-31" required></label>
-        <p class="small">Changes stay in this browser, also for the next time you scan this product.</p>
-        <p id="edit-error" role="alert"></p>
-        <button class="primary-small" type="submit">Save</button>
-        <button id="edit-reset" class="secondary" type="button">Reset to the original data</button>
-        <button id="edit-cancel" class="secondary" type="button">Cancel</button>
-      </form>
-    </dialog>
 
     <footer>Product data: <a href="https://world.openfoodfacts.org">Open Food Facts</a>, ODbL license</footer>
   </main>
+  <nav aria-label="Screens">
+    <a href="#fridge">Fridge</a>
+    <a href="#history">History</a>
+  </nav>
   <script src="/static/vendor/zxing-reader.js"></script>
   <script type="module" src="/static/app.js"></script>
 </body>

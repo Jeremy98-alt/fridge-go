@@ -1,9 +1,10 @@
-// What happens on the page. It does five things:
+// What happens on the page. It does six things:
 //   1. turns the camera on and looks for a barcode in each frame;
 //   2. asks our Python back end for the product (/api/products/...);
 //   3. shows the result on the page;
 //   4. adds the product to the food list, which fridge.js saves in the browser;
-//   5. lets the user correct a product, on screen or in the list.
+//   5. lets the user correct a product, on screen or in the list;
+//   6. moves between the fridge and the history, which history.js saves in the browser.
 
 import {
   addItem,
@@ -17,6 +18,7 @@ import {
   saveCorrection,
   updateItem,
 } from "./fridge.js";
+import { addToHistory, clearHistory, loadHistory } from "./history.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -121,6 +123,7 @@ async function checkFridge(barcode) {
     await searchProduct(barcode);
     return;
   }
+  addToHistory(barcode, { result: "found", name: items[0].name });
   searchId++; // drop the answer of an earlier search
   $("product").hidden = true;
   showMessage("");
@@ -151,6 +154,9 @@ async function searchProduct(barcode) {
   try {
     const response = await fetch(`/api/products/${encodeURIComponent(barcode)}`);
     const data = await response.json();
+    if (response.ok) addToHistory(barcode, { result: "found", name: data.name });
+    else if (response.status === 404) addToHistory(barcode, { result: "missing" });
+    else if (response.status !== 400) addToHistory(barcode); // 400: the barcode is wrong
     if (currentSearch !== searchId) return;
     if (response.ok) {
       showProduct(data);
@@ -302,6 +308,54 @@ function applyEdit(change) {
   if (!$("product").hidden) showCorrectedProduct();
 }
 
+// ---------- 6. Screens and history ----------
+
+/** Show the screen named in the address, so that the back button works too. */
+function showScreen() {
+  const isHistory = location.hash === "#history";
+  if (isHistory) {
+    closeCamera();
+    showHistory();
+  }
+  $("fridge-screen").hidden = isHistory;
+  $("history-screen").hidden = !isHistory;
+  for (const link of document.querySelectorAll("nav a")) {
+    if ((link.hash === "#history") === isHistory) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  window.scrollTo(0, 0);
+}
+
+function showHistory() {
+  const entries = loadHistory();
+  $("history-items").replaceChildren(...entries.map(createHistoryRow));
+  $("history-empty").hidden = entries.length > 0;
+  $("clear-history").hidden = entries.length === 0;
+}
+
+function createHistoryRow({ barcode, date, result, name }) {
+  const row = $("history-template").content.firstElementChild.cloneNode(true);
+  const isFound = result === "found";
+  const correctedName = findCorrection(barcode)?.name ?? name ?? "Unnamed product";
+  row.querySelector(".item-name").textContent = isFound
+    ? correctedName
+    : result === "missing" ? "Not found" : "Search failed";
+  row.querySelector(".item-details").textContent = barcode;
+  row.querySelector(".item-date").textContent = new Date(date).toLocaleString("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+  const button = row.querySelector(".again");
+  button.textContent = isFound ? "Add again" : "Search again";
+  button.setAttribute("aria-label", `${button.textContent}: ${isFound ? correctedName : barcode}`);
+  button.addEventListener("click", () => {
+    location.hash = "#fridge";
+    showScreen();
+    checkFridge(barcode);
+  });
+  return row;
+}
+
 // ---------- Controls ----------
 
 $("scan").addEventListener("click", openCamera);
@@ -325,6 +379,12 @@ $("edit-reset").addEventListener("click", () => {
   applyEdit(() => removeCorrection(shownProduct.barcode));
 });
 $("add").addEventListener("submit", addShownProduct);
+$("clear-history").addEventListener("click", () => {
+  if (!confirm("Clear the barcode history? Your food list stays as it is.")) return;
+  clearHistory();
+  showHistory();
+});
+window.addEventListener("hashchange", showScreen);
 // The shortcuts only fill in the date: the user can still change it before adding.
 $("shortcuts").addEventListener("click", (event) => {
   const { days } = event.target.dataset;
@@ -338,3 +398,4 @@ document.addEventListener("visibilitychange", () => {
 });
 
 showItems();
+showScreen();

@@ -14,8 +14,9 @@ Know what is in your fridge before it expires. Scan your food, add the expiry da
 - Shows the product, with data from Open Food Facts. If something is wrong, you can correct it, and the app remembers it.
 - Saves it with its expiry date: pick a day, or press +3, +5 or +10 days.
 - Lists your food with the first to expire at the top: red if expired, yellow if 5 days or less are left.
+- Keeps a history of the last 100 barcodes, to add a product again without scanning it.
 
-There is no account: the list is saved only in your browser. On a phone, add the app to the home screen and open it from there.
+There is no account: everything is saved only in your browser. On a phone, add the app to the home screen and open it from there.
 
 It is an early version. What comes next is in the [issues](https://github.com/Jeremy98-alt/fridge-go/issues).
 
@@ -79,6 +80,7 @@ app/                     Front end, sent to the browser as it is
 ├── style.css            Colors and layout
 ├── app.js               Camera, barcode reading, result, food list on the page
 ├── fridge.js            Saves the food list and corrections in the browser, counts the days left
+├── history.js           Saves the barcode history in the browser
 ├── fonts/, img/         Typeface, logo and icons
 └── vendor/              ZXing, the library that reads barcodes (zxing-wasm 3.1.9)
 tests/                   Tests, which never use the network
@@ -94,7 +96,7 @@ The app, code and documentation are in English. Product names are shown in Itali
 
 ## Known limits
 
-- The food list lives in one browser on one device. Clearing the browser data deletes it. Safari on iPhone may also delete it after about a week without opening the site: adding the app to the home screen avoids this.
+- The food list and the history live in one browser on one device. Clearing the browser data deletes them. Safari on iPhone may also delete them after about a week without opening the site: adding the app to the home screen avoids this.
 - There are no alerts: open the app to see what is about to expire.
 - Only products found on Open Food Facts can be added.
 - Open Food Facts allows 15 product lookups per minute per IP address. The deployed app makes them from the server, so all users share that limit.
