@@ -72,10 +72,27 @@ video { width: 100%; height: 100%; object-fit: cover; display: block; }
 #message:empty { display: none; }
 
 .card { background: var(--white); border: 4px solid var(--dark); border-radius: 24px; padding: 18px; }
-#product { display: flex; gap: 16px; align-items: center; }
-#product > div { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+#product { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+#product > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 #photo { width: 110px; height: 140px; object-fit: contain; flex-shrink: 0; }
 .small { font-size: 15px; }
+#add { flex-basis: 100%; }
+
+#items { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+#items li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 3px solid var(--dark);
+  border-radius: 14px;
+}
+#items li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#items button { padding: 0 12px; font-size: 16px; }
+#items .soon { background: var(--yellow); }
+#items .expired { background: var(--red); color: var(--white); }
+.item-name, .item-expiry { font-weight: 600; }
+.item-details:empty { display: none; }
 
 label { display: block; font-weight: 600; margin-bottom: 8px; }
 .row { display: flex; gap: 10px; }
