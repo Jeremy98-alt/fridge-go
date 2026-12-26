@@ -32,6 +32,8 @@ uv run ruff check
 
 ## Releases
 
+Only the maintainer can release: GitHub rejects version tags pushed by anyone else.
+
 Merging into `main` does not change the live app. To release what is on `main`, push a version tag:
 
 ```bash
