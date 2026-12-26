@@ -44,5 +44,5 @@ When a change alters what a folder does, update its file in `docs/`.
 - Files in `app/` are served under `/static/`, so link to `/static/style.css`, not `/app/style.css`.
 - The camera needs `https` or `localhost`. It does not work from a phone over plain `http`.
 - Open Food Facts allows 15 product lookups per minute per IP, shared by all users of the deployed app. There is no cache.
-- The food list is in `localStorage`, under `fridgego.items`, and the user's corrections to products under `fridgego.corrections`. Users have real data there: a change to the format must still read the old one.
+- The food list is in `localStorage`, under `fridgego.items`, the user's corrections to products under `fridgego.corrections`, and the barcode history under `fridgego.history`. Users have real data there: a change to the format must still read the old one.
 - `app/vendor/` is third-party code (zxing-wasm). Do not edit it by hand.
