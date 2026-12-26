@@ -93,6 +93,7 @@ h1 img { display: block; width: 50%; height: auto; }
 @media (max-width: 350px) {
   .compact #mascot { height: 62px; }
   .compact h1 img { height: 52px; }
+  .items .edit .icon { display: none; }
 }
 
 .primary {

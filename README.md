@@ -14,7 +14,8 @@ Know what is in your fridge before it expires. Scan your food, add the expiry da
 - Shows the product, with data from Open Food Facts. If something is wrong, you can correct it, and the app remembers it.
 - Lets you add food without a barcode, or that Open Food Facts does not know.
 - Saves it with its expiry date: pick a day, or press +3, +5 or +10 days.
-- Lists your food with the first to expire at the top: red if expired, yellow if 5 days or less are left.
+- Lists your food with the first to expire at the top: red if expired, yellow if 5 days or less are left. If you remove something by mistake, you can undo it.
+- Has a mascot that is happy, worried or sad, depending on what is about to expire.
 - Keeps a history of the last 100 barcodes, to add a product again without scanning it.
 
 There is no account: everything is saved only in your browser. On a phone, add the app to the home screen and open it from there.

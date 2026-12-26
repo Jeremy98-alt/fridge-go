@@ -284,6 +284,7 @@ function fillRow(templateId, item) {
   row.querySelector(".item-expiry").textContent = text;
   row.querySelector(".item-details").textContent = [formatDate(item.expiry), item.brand, item.quantity]
     .filter(Boolean)
+    .map((part) => part.replaceAll(" ", "\u00a0")) // go to a new line between parts, not inside
     .join(" · ");
   return { row, name };
 }
