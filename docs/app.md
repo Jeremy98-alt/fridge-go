@@ -5,7 +5,7 @@ The page the user sees. It is plain HTML, CSS and JavaScript, sent to the browse
 ## What it does
 
 1. Opens the camera and looks for a barcode in the video frames. The user can also type the barcode.
-2. Asks the back end for the product at `/api/products/{barcode}`.
+2. If the barcode is already in the food list, says so and lets the user update that product or add another one. Otherwise, asks the back end for the product at `/api/products/{barcode}`.
 3. Shows name, brand, quantity and photo, or an error message. Closing the product goes back to the barcode field, with the number still there.
 4. Adds the product to the food list with its expiry date. The +3, +5 and +10 days buttons fill in the date, counting from today. The list shows the first to expire at the top, in red if expired and in yellow if 5 days or less are left.
 5. Lets the user correct name, brand and quantity, before adding the product or from the list, where the expiry date can change too. The correction is used again at the next scan of the same barcode. It does not change other products already in the list. **Reset**, in the product box, goes back to the Open Food Facts data.
