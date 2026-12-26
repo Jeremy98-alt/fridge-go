@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.api import get_client
-from src.main import fridgego
+from src.main import app
 
 BARCODE = "3017620422003"
 
@@ -27,12 +27,12 @@ def call_api():
             async with httpx.AsyncClient(transport=transport, base_url="https://off") as client:
                 yield client
 
-        fridgego.dependency_overrides[get_client] = get_mock_client
-        return TestClient(fridgego).get(f"/api/products/{barcode}")
+        app.dependency_overrides[get_client] = get_mock_client
+        return TestClient(app).get(f"/api/products/{barcode}")
 
     _call_api.requests = requests
     yield _call_api
-    fridgego.dependency_overrides.clear()
+    app.dependency_overrides.clear()
 
 
 def test_product_found(call_api):
@@ -88,4 +88,4 @@ def test_invalid_barcode_does_not_reach_open_food_facts(call_api):
 
 @pytest.mark.parametrize("path", ["/", "/static/app.js", "/static/manifest.webmanifest"])
 def test_page_and_static_files(path):
-    assert TestClient(fridgego).get(path).status_code == 200
+    assert TestClient(app).get(path).status_code == 200

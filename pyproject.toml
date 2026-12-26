@@ -16,9 +16,9 @@ dev = [
     "uvicorn>=0.30",
 ]
 
-# Vercel looks for a variable called "app" unless told otherwise.
+# Tells Vercel where the FastAPI app is.
 [tool.vercel]
-entrypoint = "src.main:fridgego"
+entrypoint = "src.main:app"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

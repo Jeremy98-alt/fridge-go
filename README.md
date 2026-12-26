@@ -16,7 +16,7 @@ Then, from the project folder:
 
 ```bash
 uv sync
-uv run uvicorn src.main:fridgego --reload
+uv run uvicorn src.main:app --reload
 ```
 
 The app runs at <http://localhost:8000> and uses the Mac's webcam. The API documentation is at <http://localhost:8000/docs>.
