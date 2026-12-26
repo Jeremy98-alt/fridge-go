@@ -33,7 +33,7 @@ main, .screen {
 main {
   max-width: 480px;
   margin: 0 auto;
-  padding: max(20px, env(safe-area-inset-top)) 20px calc(90px + env(safe-area-inset-bottom)); /* room for the bar */
+  padding: max(20px, env(safe-area-inset-top)) 20px calc(108px + env(safe-area-inset-bottom)); /* room for the bar */
 }
 
 h1, h2, p { margin: 0; }
@@ -96,6 +96,10 @@ h1 img { display: block; width: 50%; height: auto; }
 }
 
 .primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   min-height: 72px;
   background: var(--red);
   color: var(--white);
@@ -180,7 +184,7 @@ dialog::backdrop { background: rgb(16 48 58 / 60%); }
 #fridge { background: var(--ice); }
 .items { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .items li {
-  scroll-margin-bottom: 170px; /* above the bar and the notice */
+  scroll-margin-bottom: 186px; /* above the bar and the notice */
   display: flex;
   gap: 12px;
   align-items: center;
@@ -204,6 +208,8 @@ dialog::backdrop { background: rgb(16 48 58 / 60%); }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.primary .icon { width: 36px; height: 36px; margin: 0; }
+nav .icon { width: 26px; height: 26px; margin: 0; }
 .items .soon { background: var(--yellow); }
 .items .expired { background: var(--red); color: var(--white); }
 .item-name { font-weight: 600; }
@@ -238,7 +244,7 @@ input {
 /* A short notice above the bar at the bottom. */
 #toast {
   position: fixed;
-  inset: auto 16px calc(84px + env(safe-area-inset-bottom));
+  inset: auto 16px calc(100px + env(safe-area-inset-bottom));
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -275,11 +281,14 @@ nav {
 nav a {
   flex: 1;
   max-width: 160px;
-  padding: 10px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
   border: 3px solid transparent;
   border-radius: 14px;
-  font: 400 19px "Lilita One", system-ui, sans-serif;
-  text-align: center;
+  font: 400 16px/1.2 "Lilita One", system-ui, sans-serif;
   text-decoration: none;
 }
 nav a[aria-current] { background: var(--yellow); border-color: var(--dark); }
