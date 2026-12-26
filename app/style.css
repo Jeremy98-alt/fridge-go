@@ -74,9 +74,23 @@ video { width: 100%; height: 100%; object-fit: cover; display: block; }
 #message:empty { display: none; }
 
 .card { background: var(--white); border: 4px solid var(--dark); border-radius: 24px; padding: 18px; }
-#product { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+#product { position: relative; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 #product > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+#product h2 { padding-right: 40px; } /* room for the close button */
+#close-product {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-width: 3px;
+  border-radius: 14px;
+  font: 700 24px/1 system-ui, sans-serif;
+}
 #photo { width: 110px; height: 140px; object-fit: contain; flex-shrink: 0; }
+/* On very narrow screens, leave more room for the name. */
+@media (max-width: 350px) { #photo { width: 70px; height: 90px; } }
 .small { font-size: 15px; }
 /* A box inside the product card: same shape, but lighter and thinner. */
 #add { flex-basis: 100%; min-width: 0; padding: 14px; background: var(--pale); border: 3px solid var(--dark); border-radius: 16px; }
