@@ -1,0 +1,41 @@
+# Fridge Go
+
+Web app that will track the food in your fridge and warn you before it expires.
+Current state: scanning prototype. It reads a barcode and shows the product. No expiry dates, accounts or database yet.
+
+## Commands
+
+```bash
+uv sync                                       # install dependencies
+uv run uvicorn src.main:app --reload     # run at http://localhost:8000
+uv run pytest                                 # all tests
+uv run pytest tests/test_barcode.py           # one file
+uv run ruff check                             # lint
+```
+
+Run `pytest` and `ruff check` before calling a change done.
+
+## Structure
+
+- `src/`: FastAPI back end. See [docs/src.md](docs/src.md).
+- `app/`: plain HTML, CSS and JavaScript, no build step. See [docs/app.md](docs/app.md).
+- `tests/`: pytest tests. See [docs/tests.md](docs/tests.md).
+
+Flow: the page reads a barcode, calls `/api/products/{barcode}`, and the back end validates it and looks it up on Open Food Facts.
+
+When a change alters what a folder does, update its file in `docs/`.
+
+## Conventions
+
+- App text, code and documentation are in English. Product names are in Italian when available.
+- Branches for features are named `feat/<task-name>`, for example `feat/barcode-scanning`.
+- Tests never use the network: mock Open Food Facts.
+- Open Food Facts data is untrusted. Clean it in `src/openfoodfacts.py`, and show it with `textContent`, never `innerHTML`.
+
+## Gotchas
+
+- Vercel finds the FastAPI instance, `app` in `src/main.py`, through `[tool.vercel]` in `pyproject.toml`. It is unrelated to the `app/` folder, which is the front end.
+- Files in `app/` are served under `/static/`, so link to `/static/style.css`, not `/app/style.css`.
+- The camera needs `https` or `localhost`. It does not work from a phone over plain `http`.
+- Open Food Facts allows 15 product lookups per minute per IP, shared by all users of the deployed app. There is no cache.
+- `app/vendor/` is third-party code (zxing-wasm). Do not edit it by hand.
