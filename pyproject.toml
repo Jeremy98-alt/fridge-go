@@ -1,0 +1,28 @@
+[project]
+name = "fridge-go"
+version = "0.1.0"
+description = "Know what is in your fridge before it expires."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "httpx>=0.27",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "uvicorn>=0.30",
+]
+
+# Vercel looks for a variable called "app" unless told otherwise.
+[tool.vercel]
+entrypoint = "src.main:fridgego"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
