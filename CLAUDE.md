@@ -33,7 +33,7 @@ When a change alters what a folder does, update its file in `docs/`.
 - Assign every pull request to `Jeremy98-alt`: `gh pr create --assignee Jeremy98-alt`. GitHub pull request templates cannot set assignees.
 - Pull requests go into `main` with squash and merge (`gh pr merge --squash`), so the pull request title becomes the commit title on `main`. Merge only when asked.
 - CI (`.github/workflows/ci.yml`) runs on every pull request and on `main`: lint, tests, and a check that the app starts. It must pass before merging.
-- Merging into `main` does not go to production. Pushing a `vMAJOR.MINOR.PATCH` tag on `main` does: `.github/workflows/release.yml` moves the `production` branch, which Vercel deploys. Never push to `production` by hand. Tag only when asked, and first update `version` in `pyproject.toml` and `uv.lock` through a pull request.
+- Merging into `main` does not go to production. Pushing a `vMAJOR.MINOR.PATCH` tag on `main` does: `.github/workflows/release.yml` moves the `production` branch, which Vercel deploys. Never push to `production` by hand. GitHub rulesets let only admins manage `v*` tags, and protect `production` from deletion, force pushes and commits without a green CI. Tag only when asked, and first update `version` in `pyproject.toml` and `uv.lock` through a pull request.
 - Tests never use the network: mock Open Food Facts.
 - Open Food Facts data is untrusted. Clean it in `src/openfoodfacts.py`, and show it with `textContent`, never `innerHTML`.
 
