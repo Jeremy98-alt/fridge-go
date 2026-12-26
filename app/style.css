@@ -82,7 +82,7 @@ video { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* On very narrow screens the button goes below the date. */
 #add .row { flex-wrap: wrap; }
 #add input { flex: 99 1 150px; background: var(--white); }
-#add .row button { flex: 1 0 auto; }
+#add .row button { flex: 1 0 auto; background: var(--red); color: var(--white); }
 #shortcuts { display: flex; gap: 8px; margin-top: 10px; }
 #shortcuts button { flex: 1; min-height: 44px; padding: 0 4px; border-width: 3px; border-radius: 14px; font-size: 16px; }
 
