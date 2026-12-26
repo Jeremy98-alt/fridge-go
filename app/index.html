@@ -132,15 +132,18 @@
       </section>
       <template id="item-template">
         <li>
-          <div>
-            <p class="item-name"></p>
-            <p class="item-details small"></p>
-            <p class="item-expiry small"></p>
-          </div>
-          <div class="item-buttons">
-            <button class="edit secondary small-button" type="button">Edit</button>
-            <button class="remove secondary small-button" type="button">Remove</button>
-          </div>
+          <button class="edit" type="button">
+            <span class="item-text">
+              <span class="visually-hidden">Edit</span>
+              <span class="item-name"></span>
+              <span class="item-expiry"></span>
+              <span class="item-details small"></span>
+            </span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button class="remove secondary" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
+          </button>
         </li>
       </template>
 
@@ -156,8 +159,8 @@
         <li>
           <div>
             <p class="item-name"></p>
+            <p class="item-expiry"></p>
             <p class="item-details small"></p>
-            <p class="item-expiry small"></p>
           </div>
           <div class="item-buttons">
             <button class="update secondary small-button" type="button">Update it</button>

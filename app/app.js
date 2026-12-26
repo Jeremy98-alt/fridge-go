@@ -235,18 +235,16 @@ function fillRow(templateId, item) {
   const name = item.name ?? "Unnamed product";
   row.classList.add(status);
   row.querySelector(".item-name").textContent = name;
-  row.querySelector(".item-details").textContent = [item.brand, item.quantity]
+  row.querySelector(".item-expiry").textContent = text;
+  row.querySelector(".item-details").textContent = [formatDate(item.expiry), item.brand, item.quantity]
     .filter(Boolean)
-    .join(", ");
-  row.querySelector(".item-expiry").textContent = `${text} (${formatDate(item.expiry)})`;
+    .join(" · ");
   return { row, name };
 }
 
 function createRow(item) {
   const { row, name } = fillRow("item-template", item);
-  const editButton = row.querySelector(".edit");
-  editButton.setAttribute("aria-label", `Edit ${name}`);
-  editButton.addEventListener("click", () => openEditor("item", item));
+  row.querySelector(".edit").addEventListener("click", () => openEditor("item", item));
   const removeButton = row.querySelector(".remove");
   removeButton.setAttribute("aria-label", `Remove ${name}`);
   removeButton.addEventListener("click", () => {

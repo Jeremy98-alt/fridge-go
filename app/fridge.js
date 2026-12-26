@@ -84,5 +84,5 @@ export function describeExpiry(expiry, now = new Date()) {
   if (days === -1) return { status: "expired", text: "Expired yesterday" };
   if (days === 0) return { status: "soon", text: "Expires today" };
   if (days === 1) return { status: "soon", text: "Expires tomorrow" };
-  return { status: days <= SOON_DAYS ? "soon" : "fresh", text: `Expires in ${days} days` };
+  return { status: days <= SOON_DAYS ? "soon" : "fresh", text: `${days} days left` };
 }
