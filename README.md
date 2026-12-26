@@ -30,6 +30,18 @@ uv run pytest
 uv run ruff check
 ```
 
+## Releases
+
+Merging into `main` does not change the live app. To release what is on `main`, push a version tag:
+
+```bash
+git switch main && git pull
+git tag -a v0.2.0 -m "Short description"
+git push origin v0.2.0
+```
+
+The release workflow checks that the tag is on `main` and that CI passed. Then it moves the `production` branch, which Vercel deploys, and creates a GitHub release. To go back to an earlier version, use the rollback in the Vercel dashboard.
+
 ## Project layout
 
 ```text
