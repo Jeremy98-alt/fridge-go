@@ -37,7 +37,6 @@ main {
 }
 
 h1, h2, p { margin: 0; }
-h1 img { display: block; width: 100%; height: auto; }
 h2 { font: 400 28px/1.1 "Lilita One", system-ui, sans-serif; overflow-wrap: anywhere; }
 h2:focus { outline: none; }
 
@@ -50,6 +49,14 @@ button {
   cursor: pointer;
 }
 button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid #2f80ff; outline-offset: 3px; }
+
+/* Big when the fridge is empty, small when there is a list to show. */
+h1 { display: flex; align-items: center; justify-content: center; gap: 3%; }
+#mascot { display: block; width: 45%; height: auto; overflow: visible; }
+h1 img { display: block; width: 50%; height: auto; }
+.compact h1 { flex-direction: row-reverse; justify-content: flex-end; gap: 14px; }
+.compact #mascot { width: auto; height: 80px; }
+.compact h1 img { width: auto; height: 72px; }
 
 .primary {
   min-height: 72px;

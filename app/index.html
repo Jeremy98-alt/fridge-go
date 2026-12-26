@@ -13,7 +13,67 @@
 </head>
 <body>
   <main>
-    <h1><img src="/static/img/logo.svg" alt="Fridge Go" width="2210" height="1024"></h1>
+    <!-- Small by default: app.js makes it big when the fridge is empty. -->
+    <header id="header" class="compact">
+      <h1>
+        <!-- The same drawing as img/logo.svg, here so that style.css can change its parts. -->
+        <svg id="mascot" viewBox="80 20 940 1000" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g transform="translate(40 0)">
+            <path class="speed" d="M70 330h150M40 470h190M90 610h130" stroke="#fff" stroke-width="34"/>
+            <g class="runner" stroke="#10303a" stroke-width="26">
+              <g class="leg back">
+                <path d="M440 740L380 850 250 830" stroke-width="54"/>
+                <g transform="translate(222 836) rotate(98)">
+                  <path d="M-46-50h84l84 40a30 30 0 0 1-12 56H-46z" fill="#2f80ff"/>
+                  <path d="M-46 22h166" stroke="#fff" stroke-width="12"/>
+                </g>
+              </g>
+              <g class="leg front">
+                <path d="M640 740l110 60-20 110" stroke-width="54"/>
+                <g transform="translate(732 926)">
+                  <path d="M-46-50h84l84 40a30 30 0 0 1-12 56H-46z" fill="#2f80ff"/>
+                  <path d="M-46 22h166" stroke="#fff" stroke-width="12"/>
+                </g>
+              </g>
+              <g class="arm back">
+                <path d="M330 500l-110 60 20 100" stroke-width="54"/>
+                <circle cx="240" cy="664" r="38" fill="#fff"/>
+              </g>
+              <g class="arm front">
+                <path d="M740 470l110 60 60-100" stroke-width="54"/>
+                <circle cx="912" cy="424" r="38" fill="#fff"/>
+              </g>
+              <g transform="rotate(9 540 430)">
+                <rect x="320" y="76" width="440" height="690" rx="80" fill="#ff3b3b"/>
+                <path d="M690 90a68 68 0 0 1 57 66v530a68 68 0 0 1-57 66z" fill="#d3243b" stroke="none"/>
+                <path d="M320 300h440"/>
+                <g fill="#fff" stroke-width="20">
+                  <rect x="362" y="150" width="44" height="104" rx="22"/>
+                  <rect x="362" y="346" width="44" height="170" rx="22"/>
+                </g>
+                <g fill="#fff">
+                  <circle cx="500" cy="420" r="54"/>
+                  <circle cx="650" cy="420" r="54"/>
+                </g>
+                <g fill="#10303a" stroke="none">
+                  <circle cx="516" cy="424" r="30"/>
+                  <circle cx="666" cy="424" r="30"/>
+                </g>
+                <g fill="#fff" stroke="none">
+                  <circle cx="527" cy="410" r="10"/>
+                  <circle cx="677" cy="410" r="10"/>
+                </g>
+                <g class="happy">
+                  <path d="M480 540h190c0 80-40 124-95 124s-95-44-95-124z" fill="#5b0f24"/>
+                  <path d="M516 628c30-34 88-34 118 0-34 34-84 34-118 0z" fill="#ff7a7a" stroke="none"/>
+                </g>
+              </g>
+            </g>
+          </g>
+        </svg>
+        <img src="/static/img/wordmark.svg" alt="Fridge Go" width="1109" height="800">
+      </h1>
+    </header>
 
     <div id="fridge-screen" class="screen">
       <button id="scan" class="primary" type="button">Scan a product</button>

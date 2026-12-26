@@ -214,6 +214,7 @@ function showCorrectedProduct() {
 function showItems() {
   const items = loadItems();
   $("fridge").hidden = items.length === 0;
+  $("header").classList.toggle("compact", items.length > 0);
   $("items").replaceChildren(...items.map(createRow));
 }
 
