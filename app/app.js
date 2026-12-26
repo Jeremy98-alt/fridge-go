@@ -15,6 +15,7 @@ import {
   loadItems,
   removeCorrection,
   removeItem,
+  restoreItem,
   saveCorrection,
   updateItem,
 } from "./fridge.js";
@@ -33,16 +34,40 @@ const READER_OPTIONS = {
   maxNumberOfSymbols: 1,
 };
 const FRAME_DELAY_MS = 120; // time between one read and the next
+const TOAST_MS = 6000; // how long the notice at the bottom, with Undo, stays
 
 let cameraStream = null; // the running video stream, or null
 let scanId = 0; // changes on every open or close: stops older scans
 let searchId = 0; // changes on every search: drops answers that arrive late
 let foundProduct = null; // the product as Open Food Facts describes it
 let shownProduct = null; // the same with the user's corrections, ready to be added to the list
+let toastTimer = null; // closes the notice at the bottom
 let editor = null; // what the editor is open on: { mode: "screen" | "item" | "new", product }
 
 function showMessage(text) {
   $("message").textContent = text;
+}
+
+/** Show a notice at the bottom for a few seconds. With `undo`, it has a button that calls it. */
+function showToast(text, undo = null) {
+  $("toast-text").textContent = text;
+  $("undo").hidden = !undo;
+  $("undo").onclick = () => {
+    hideToast();
+    undo();
+  };
+  $("toast-box").hidden = false;
+  startToastTimer();
+}
+
+function startToastTimer() {
+  clearTimeout(toastTimer);
+  if (!$("toast-box").hidden) toastTimer = setTimeout(hideToast, TOAST_MS);
+}
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  $("toast-box").hidden = true;
 }
 
 /** Open or close the field to type a barcode. */
@@ -247,12 +272,30 @@ function createRow(item) {
   row.querySelector(".edit").addEventListener("click", () => openEditor("item", item));
   const removeButton = row.querySelector(".remove");
   removeButton.setAttribute("aria-label", `Remove ${name}`);
-  removeButton.addEventListener("click", () => {
-    removeItem(item.id);
-    showItems();
-    showMessage(`${name} removed.`);
-  });
+  removeButton.addEventListener("click", () => removeRow(item, row, name));
   return row;
+}
+
+function removeRow(item, row, name) {
+  const position = [...$("items").children].indexOf(row);
+  removeItem(item.id);
+  showMessage("");
+  showToast(`${name} removed.`, () => undoRemove(item));
+  showItems();
+  // The button that was pressed is gone: keyboard users go on from the next row.
+  const rows = $("items").children;
+  const next = rows[Math.min(position, rows.length - 1)]?.querySelector(".remove") ?? $("scan");
+  next.focus({ preventScroll: true });
+}
+
+function undoRemove(item) {
+  try {
+    restoreItem(item);
+  } catch {
+    showMessage("This browser cannot save the product. Check that private browsing is off.");
+    return;
+  }
+  showItems();
 }
 
 function formatDate(date) {
@@ -291,7 +334,8 @@ function showAdded(name) {
   $("barcode-input").value = "";
   showManual(false);
   showItems();
-  showMessage(`${name ?? "Product"} added to your fridge.`);
+  showMessage("");
+  showToast(`${name ?? "Product"} added to your fridge.`);
 }
 
 // ---------- 5. Corrections and products added by hand ----------
@@ -457,6 +501,13 @@ for (const shortcuts of document.querySelectorAll(".shortcuts")) {
 $("add-by-hand").addEventListener("click", () => {
   openEditor("new", { barcode: null, name: null, brand: null, quantity: null, image_url: null });
 });
+// Do not close the notice while the user is about to press Undo.
+for (const event of ["pointerenter", "focusin"]) {
+  $("toast-box").addEventListener(event, () => clearTimeout(toastTimer));
+}
+for (const event of ["pointerleave", "focusout"]) {
+  $("toast-box").addEventListener(event, startToastTimer);
+}
 document.addEventListener("visibilitychange", () => {
   // Turn the camera off when the user switches to another app.
   if (document.hidden && cameraStream) closeCamera();
