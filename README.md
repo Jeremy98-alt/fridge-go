@@ -34,15 +34,18 @@ uv run ruff check
 
 Only the maintainer can release: GitHub rejects version tags pushed by anyone else.
 
-Merging into `main` does not change the live app. To release what is on `main`, push a version tag:
+Merging into `main` does not change the live app. To release what is on `main`:
 
-```bash
-git switch main && git pull
-git tag -a v0.2.0 -m "Short description"
-git push origin v0.2.0
-```
+1. Wait for CI to be green on `main`.
+2. Open [Draft a new release](https://github.com/Jeremy98-alt/fridge-go/releases/new) and type a new tag, such as `v0.3.0`, with `main` as the target.
+3. Press **Generate release notes**, then **Publish release**.
+4. The release workflow opens a pull request called "Set version to 0.3.0". Press **Approve workflows to run**, then merge it when CI is green.
 
-The release workflow checks that the tag is on `main` and that CI passed. Then it moves the `production` branch, which Vercel deploys, and creates a GitHub release. To go back to an earlier version, use the rollback in the Vercel dashboard.
+The workflow checks that the tag is on `main` and that CI passed. Then it moves the `production` branch, which Vercel deploys. If a check fails, the release is on GitHub but the live app does not change, so look at the result in the Actions tab.
+
+The pull request in step 4 only updates the version in `pyproject.toml` and `uv.lock`: the app is already live.
+
+To go back to an earlier version, use the rollback in the Vercel dashboard.
 
 ## Project layout
 

@@ -42,3 +42,62 @@ jobs:
         run: git push origin "HEAD:refs/heads/production"
       - name: Create the GitHub release
         run: gh release view "$TAG" || gh release create "$TAG" --verify-tag --generate-notes
+
+  # The tag points to a commit that already exists, so the new number goes into main afterwards,
+  # through a pull request that the maintainer merges.
+  version:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+      BASE: main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Open a pull request with the version of the tag
+        run: |
+          version="${TAG#v}"
+          branch="chore/version-$version"
+          uv version "$version" --no-sync
+          if git diff --quiet; then
+            echo "The version is already $version."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Set version to $version"
+          git push --force origin "HEAD:refs/heads/$branch"
+
+          cat > "$RUNNER_TEMP/body.md" <<EOF
+          ## Problem
+
+          $TAG is released, but \`pyproject.toml\` and \`uv.lock\` still have the previous version.
+
+          ## Intent
+
+          Set the version to $version. Opened automatically by the release workflow.
+
+          ## How I proved it
+
+          Not run by hand: only the version number changes.
+
+          ## Tests
+
+          CI waits for approval, because a workflow opened this pull request:
+          press "Approve workflows to run", then merge when it is green.
+
+          ## Eventual Notes
+
+          Merging this does not change the live app.
+          EOF
+          if [ -z "$(gh pr list --head "$branch" --base "$BASE" --json number --jq '.[].number')" ]; then
+            gh pr create --base "$BASE" --head "$branch" --title "Set version to $version" \
+              --body-file "$RUNNER_TEMP/body.md" --assignee Jeremy98-alt
+          fi
