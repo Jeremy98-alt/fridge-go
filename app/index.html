@@ -35,6 +35,7 @@
         <h2 id="name" tabindex="-1"></h2>
         <p id="details"></p>
         <p id="barcode" class="small"></p>
+        <button id="edit-product" class="secondary small-button" type="button">Edit</button>
       </div>
       <form id="add">
         <label for="expiry">Expiry date</label>
@@ -70,9 +71,27 @@
           <p class="item-details small"></p>
           <p class="item-expiry small"></p>
         </div>
-        <button class="secondary" type="button">Remove</button>
+        <div class="item-buttons">
+          <button class="edit secondary small-button" type="button">Edit</button>
+          <button class="remove secondary small-button" type="button">Remove</button>
+        </div>
       </li>
     </template>
+
+    <dialog id="editor" class="card" aria-labelledby="editor-title">
+      <form id="edit">
+        <h2 id="editor-title">Edit the product</h2>
+        <label>Name <input id="edit-name" maxlength="100" autocomplete="off"></label>
+        <label>Brand <input id="edit-brand" maxlength="100" autocomplete="off"></label>
+        <label>Quantity <input id="edit-quantity" maxlength="50" autocomplete="off"></label>
+        <label id="edit-expiry-label">Expiry date <input id="edit-expiry" type="date" max="9999-12-31" required></label>
+        <p class="small">Changes stay in this browser, also for the next time you scan this product.</p>
+        <p id="edit-error" role="alert"></p>
+        <button class="primary-small" type="submit">Save</button>
+        <button id="edit-reset" class="secondary" type="button">Reset to the original data</button>
+        <button id="edit-cancel" class="secondary" type="button">Cancel</button>
+      </form>
+    </dialog>
 
     <footer>Product data: <a href="https://world.openfoodfacts.org">Open Food Facts</a>, ODbL license</footer>
   </main>
