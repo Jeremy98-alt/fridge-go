@@ -19,8 +19,10 @@ The page the user sees. It is plain HTML, CSS and JavaScript, sent to the browse
 | --- | --- |
 | `index.html` | The single page of the app |
 | `app.js` | Camera, barcode reading, search, result and food list on the page |
-| `fridge.js` | Saves the food list and the corrections, works out how many days are left, and sums up the list for the mascot |
+| `fridge.js` | Saves the food list and the corrections, and sums up the list for the mascot |
 | `history.js` | Saves the barcode history |
+| `storage.js` | What `fridge.js` and `history.js` share: reads saved data and compares barcodes |
+| `dates.js` | Writes expiry dates and works out how many days are left |
 | `recipes.js` | Picks the products for a recipe, cleans their names and writes the search |
 | `style.css` | Colors, layout and movements |
 | `manifest.webmanifest` | Name, colors and icons for adding the app to the home screen |

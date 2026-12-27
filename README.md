@@ -82,8 +82,10 @@ app/                     Front end, sent to the browser as it is
 ├── index.html           The page
 ├── style.css            Colors and layout
 ├── app.js               Camera, barcode reading, result, food list on the page
-├── fridge.js            Saves the food list and corrections in the browser, counts the days left
+├── fridge.js            Saves the food list and corrections in the browser
 ├── history.js           Saves the barcode history in the browser
+├── storage.js           Reads saved data and compares barcodes, for the two files above
+├── dates.js             Writes expiry dates and counts the days left
 ├── recipes.js           Picks the products for a recipe and writes the search
 ├── fonts/, img/         Typeface, logo and icons
 └── vendor/              ZXing, the library that reads barcodes (zxing-wasm 3.1.9)

@@ -7,10 +7,9 @@
 //   6. moves between the screens, and shows the history, which history.js saves in the browser;
 //   7. searches the web for recipes with the products the user picks.
 
+import { dateInDays, describeExpiry } from "./dates.js";
 import {
   addItem,
-  dateInDays,
-  describeExpiry,
   describeFridge,
   findCorrection,
   findItems,
