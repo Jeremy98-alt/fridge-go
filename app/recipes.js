@@ -1,6 +1,6 @@
 // The recipe search: which products to use, and what to write in the search engine.
 
-import { describeExpiry } from "./fridge.js";
+import { describeExpiry } from "./dates.js";
 
 export const MAX_PRODUCTS = 4; // with more, the search finds little
 const PRESELECTED = 2;

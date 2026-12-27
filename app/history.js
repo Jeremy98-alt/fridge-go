@@ -1,6 +1,6 @@
 // The barcodes the user has searched for, saved in this browser. Nothing here is sent to the server.
 
-import { isSameBarcode, read } from "./fridge.js";
+import { isSameBarcode, read } from "./storage.js";
 
 const HISTORY_KEY = "fridgego.history";
 const MAX_ENTRIES = 100;
